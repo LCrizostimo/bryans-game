@@ -280,6 +280,43 @@
     PROJ_SPRITES.p_lance_cyan = makeLance("rgba(44, 246, 255, 0.58)", "#2cf6ff", "#1e6bff");
     PROJ_SPRITES.p_lance_blue = makeLance("rgba(59, 130, 255, 0.58)", "#5ec8ff", "#245BFF");
     PROJ_SPRITES.p_lance_gold = makeLance("rgba(255, 190, 59, 0.62)", "#ffd15c", "#ff7b00");
+    PROJ_SPRITES.p_lance_crimson = bakeSprite(30, 52, (g) => {
+      g.save();
+      g.scale(0.62, 1.0);
+      const aura = g.createRadialGradient(0, 0, 1, 0, 0, 24);
+      aura.addColorStop(0, "rgba(255, 72, 42, 0.68)");
+      aura.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = aura;
+      g.beginPath();
+      g.arc(0, 0, 24, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+
+      const bodyG = g.createLinearGradient(0, -23, 0, 23);
+      bodyG.addColorStop(0, "#ffffff");
+      bodyG.addColorStop(0.25, "#ff9e3d");
+      bodyG.addColorStop(0.72, "#ff1e42");
+      bodyG.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = bodyG;
+      g.beginPath();
+      g.moveTo(0, -23);
+      g.quadraticCurveTo(6.4, -8, 4.5, 5);
+      g.lineTo(0, 23);
+      g.lineTo(-4.5, 5);
+      g.quadraticCurveTo(-6.4, -8, 0, -23);
+      g.closePath();
+      g.fill();
+
+      g.fillStyle = "#fff6e0";
+      g.beginPath();
+      g.moveTo(0, -20);
+      g.quadraticCurveTo(2.6, -6, 1.8, 4);
+      g.lineTo(0, 15);
+      g.lineTo(-1.8, 4);
+      g.quadraticCurveTo(-2.6, -6, 0, -20);
+      g.closePath();
+      g.fill();
+    });
 
     // Nível 2+: Lâmina lateral em formato de chevron / meia-lua dourada/âmbar
     PROJ_SPRITES.p_blade_gold = bakeSprite(34, 28, (g) => {
@@ -432,6 +469,76 @@
 
     PROJ_SPRITES.p_rail_cyan = makeRailPlasma("#2cf6ff", "#ffcf4a", "rgba(44, 246, 255, 0.55)");
     PROJ_SPRITES.p_rail_gold = makeRailPlasma("#ffbe3b", "#46f0ff", "rgba(255, 190, 59, 0.6)");
+    PROJ_SPRITES.p_rail_crimson = makeRailPlasma("#ff4d2e", "#ffcf4a", "rgba(255, 63, 108, 0.68)");
+
+    // Míssil dourado do Enxame Valquíria
+    PROJ_SPRITES.p_missile_gold = bakeSprite(24, 38, (g) => {
+      const flameG = g.createRadialGradient(0, 11, 1, 0, 12, 10);
+      flameG.addColorStop(0, "rgba(255, 255, 230, 0.98)");
+      flameG.addColorStop(0.5, "rgba(255, 190, 59, 0.8)");
+      flameG.addColorStop(1, "rgba(255, 110, 0, 0)");
+      g.fillStyle = flameG;
+      g.beginPath();
+      g.arc(0, 11, 10, 0, Math.PI * 2);
+      g.fill();
+
+      g.fillStyle = "#ffd15c";
+      g.beginPath();
+      g.moveTo(0, -14);
+      g.quadraticCurveTo(4.2, -5, 3.4, 7);
+      g.lineTo(-3.4, 7);
+      g.quadraticCurveTo(-4.2, -5, 0, -14);
+      g.closePath();
+      g.fill();
+
+      g.fillStyle = "#ffffff";
+      g.beginPath();
+      g.arc(0, -11, 3.2, 0, Math.PI * 2);
+      g.fill();
+    });
+
+    // Drone Orbital Dourado (Soberana Tecnológica)
+    PROJ_SPRITES.valkyrie_drone = bakeSprite(30, 30, (g) => {
+      const aura = g.createRadialGradient(0, 0, 2, 0, 0, 14);
+      aura.addColorStop(0, "rgba(255, 210, 90, 0.65)");
+      aura.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = aura;
+      g.beginPath();
+      g.arc(0, 0, 14, 0, Math.PI * 2);
+      g.fill();
+
+      g.fillStyle = "#ffbe3b";
+      g.strokeStyle = "#ffffff";
+      g.lineWidth = 1.3;
+      g.beginPath();
+      g.moveTo(0, -11);
+      g.lineTo(9, 4);
+      g.lineTo(3, 2);
+      g.lineTo(0, 8);
+      g.lineTo(-3, 2);
+      g.lineTo(-9, 4);
+      g.closePath();
+      g.fill();
+      g.stroke();
+
+      g.fillStyle = "#2cf6ff";
+      g.beginPath();
+      g.arc(0, -1, 2.5, 0, Math.PI * 2);
+      g.fill();
+    });
+
+    // Esporo Bio-Plasma (Rainha Xeno)
+    PROJ_SPRITES.e_bio_spore = bakeSprite(26, 26, (g) => {
+      const aura = g.createRadialGradient(0, 0, 1, 0, 0, 12.5);
+      aura.addColorStop(0, "#ffffff");
+      aura.addColorStop(0.35, "#4eff91");
+      aura.addColorStop(0.75, "rgba(44, 246, 255, 0.38)");
+      aura.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = aura;
+      g.beginPath();
+      g.arc(0, 0, 12.5, 0, Math.PI * 2);
+      g.fill();
+    });
 
     // Muzzle Flash (clarão rápido de canhão) & Hit Micro-Flash
     function makeStarFlash(outerRgba, midHex, size) {
@@ -462,6 +569,7 @@
     PROJ_SPRITES.muzzle_cyan = makeStarFlash("rgba(44, 246, 255, 0.75)", "#7ef9ff", 30);
     PROJ_SPRITES.muzzle_gold = makeStarFlash("rgba(255, 190, 59, 0.8)", "#ffe184", 32);
     PROJ_SPRITES.hit_flash = makeStarFlash("rgba(255, 220, 150, 0.85)", "#ffffff", 28);
+    PROJ_SPRITES.hit_flash_gold = makeStarFlash("rgba(255, 200, 40, 0.95)", "#ffe680", 40);
 
     // ===== TIROS INIMIGOS & BOSSES (Contraste rígido: Vermelho, Carmesim, Magenta, Laranja) =====
 
@@ -781,6 +889,83 @@
     },
   ];
 
+  // ==================== SHIP CLASSES (3 CLASSES REAIS + ESPECIAIS ÚNICOS) ====================
+  const SHIP_CLASSES = {
+    blue: {
+      key: "blue",
+      title: "INTERCEPTADORA TÁTICA",
+      traits: "Escudo 2 • Tiros +15% • Mísseis Rápidos",
+      specialName: "⏱ Pulso Temporal (Bullet Time)",
+      specialKey: "chrono_emp",
+      bombIcon: "⏱",
+      maxHp: 100,
+      startShield: 2,
+      fireCd: 0.145,
+      overdriveFireCd: 0.085,
+      missileCd: 0.72,
+      overdriveMissileCd: 0.44,
+      projSpeedMul: 1.15,
+      dmgMul: 1.0,
+      overdriveDur: 8.0,
+      critChance: 0,
+    },
+    red: {
+      key: "red",
+      title: "VANGUARDA DE ASSALTO",
+      traits: "HP 115 • Dano +22% • Mísseis Explosivos (Lv.3+)",
+      specialName: "☄ Canhão Hiper-Plasma (Laser Colossal)",
+      specialKey: "mega_beam",
+      bombIcon: "☄",
+      maxHp: 115,
+      startShield: 1,
+      fireCd: 0.165,
+      overdriveFireCd: 0.095,
+      missileCd: 0.9,
+      overdriveMissileCd: 0.55,
+      projSpeedMul: 1.0,
+      dmgMul: 1.22,
+      overdriveDur: 8.0,
+      critChance: 0,
+    },
+    gold: {
+      key: "gold",
+      title: "SOBERANA TECNOLÓGICA",
+      traits: "Cadência Rápida • Turbo 10s • 20% Crítico (1.5x)",
+      specialName: "✦ Enxame Valquíria (12 Mísseis + Drones)",
+      specialKey: "valkyrie_swarm",
+      bombIcon: "✦",
+      maxHp: 95,
+      startShield: 1,
+      fireCd: 0.125,
+      overdriveFireCd: 0.075,
+      missileCd: 0.85,
+      overdriveMissileCd: 0.52,
+      projSpeedMul: 1.05,
+      dmgMul: 1.0,
+      overdriveDur: 10.0,
+      critChance: 0.2,
+    },
+  };
+
+  function getShipClass() {
+    return SHIP_CLASSES[selectedShip] || SHIP_CLASSES.blue;
+  }
+
+  function updateShipClassMenuUI() {
+    const cls = getShipClass();
+    const card = document.getElementById("ship-class-card");
+    const titleEl = document.getElementById("ship-class-title");
+    const traitsEl = document.getElementById("ship-class-traits");
+    const specEl = document.getElementById("ship-special-name");
+    if (card) {
+      card.classList.remove("ship-theme-blue", "ship-theme-red", "ship-theme-gold");
+      card.classList.add(`ship-theme-${cls.key}`);
+    }
+    if (titleEl) titleEl.textContent = cls.title;
+    if (traitsEl) traitsEl.textContent = cls.traits;
+    if (specEl) specEl.textContent = cls.specialName;
+  }
+
   // ==================== GAME STATE ====================
   let state = "menu"; // menu | playing | paused | gameover | victory
   let stageIdx = 0;
@@ -802,9 +987,17 @@
   let hitFlashes = [];
   let enemies = [];
   let boss = null;
+  let bossHazards = [];
+  let specialWaves = [];
   let powerups = [];
   let particles = [];
   let floatTexts = [];
+
+  // Active ship special timers
+  let chronoTimer = 0;
+  let megaBeamTimer = 0;
+  let megaBeamTick = 0;
+  let valkyrieDronesTimer = 0;
 
   // Wave spawner state
   let waveIdx = 0;
@@ -851,13 +1044,17 @@
   }
 
   function createPlayer(weaponLv = 1) {
+    const cls = getShipClass();
     return {
+      shipKey: cls.key,
       x: W * 0.5,
       y: H * 0.82,
+      prevX: W * 0.5,
+      vx: 0,
       radius: 15,
-      hp: 100,
-      maxHp: 100,
-      shield: 1,
+      hp: cls.maxHp,
+      maxHp: cls.maxHp,
+      shield: cls.startShield,
       maxShield: 3,
       weaponLv: weaponLv,
       bombs: 2,
@@ -911,6 +1108,11 @@
     hudOverdriveEl.classList.toggle("hidden", player.overdrive <= 0);
     hudBombsEl.textContent = `${player.bombs}`;
     bombBtn.classList.toggle("empty", player.bombs <= 0);
+    const cls = getShipClass();
+    bombBtn.classList.remove("special-blue", "special-red", "special-gold");
+    bombBtn.classList.add(`special-${cls.key}`);
+    const bIcon = bombBtn.querySelector(".bomb-icon");
+    if (bIcon && bIcon.textContent !== cls.bombIcon) bIcon.textContent = cls.bombIcon;
 
     const totalWaves = st.waves.length;
     const progress = bossSpawned ? 100 : clamp(((waveIdx + (spawnQueue.length === 0 ? 0.5 : 0)) / totalWaves) * 100, 0, 100);
@@ -973,6 +1175,12 @@
     hitFlashes = [];
     enemies = [];
     boss = null;
+    bossHazards = [];
+    specialWaves = [];
+    chronoTimer = 0;
+    megaBeamTimer = 0;
+    megaBeamTick = 0;
+    valkyrieDronesTimer = 0;
     powerups = [];
     spawnQueue = [];
     waveIdx = 0;
@@ -988,14 +1196,17 @@
     transitionFade = idx > 0 ? 1.0 : 0;
 
     if (player) {
+      const cls = getShipClass();
       player.hp = Math.min(player.maxHp, player.hp + 30);
-      player.shield = Math.max(player.shield, 1);
+      player.shield = Math.max(player.shield, idx === 0 ? cls.startShield : 1);
       player.bombs = Math.max(player.bombs, 2);
       player.invuln = 1.4;
       player.fireCd = 0.2;
       player.missileCd = 0.4;
       player.tilt = 0;
       player.x = W * 0.5;
+      player.prevX = W * 0.5;
+      player.vx = 0;
       player.y = H + 48;
     }
 
@@ -1087,6 +1298,18 @@
       : entryStyle === "hypervelocity" ? 0.48
       : 0.62;
 
+    // Distribute classic (orange/gray) + new cyber (metal/red/blue) enemies across the 5 stages
+    const useCyber =
+      stageIdx >= 4
+        ? Math.random() < 0.85
+        : stageIdx === 3
+          ? Math.random() < 0.65
+          : stageIdx === 2
+            ? Math.random() < 0.35
+            : false;
+
+    const aiLevel = clamp(stageIdx + 1 + (useCyber ? 1 : 0), 1, 6);
+
     const base = {
       x: def.x,
       y: startY,
@@ -1103,17 +1326,22 @@
       entryTimer: entryDur,
       entryStartY: startY,
       entryTargetY: targetY,
+      aiLevel,
+      burstLeft: 0,
+      burstTimer: 0,
+      dashCd: rand(1.1, 2.6),
+      dashTimer: 0,
+      dashVx: 0,
+      dashGhosts: [],
+      shotCycle: 0,
+      chargeTimer: 0,
+      lockedOn: false,
+      lockTimer: 0,
+      diveVx: 0,
+      diveVy: 0,
+      shieldCycleTimer: rand(1.8, 3.8),
+      frontShieldTimer: 0,
     };
-
-    // Distribute classic (orange/gray) + new cyber (metal/red/blue) enemies across the 5 stages
-    const useCyber =
-      stageIdx >= 4
-        ? Math.random() < 0.85
-        : stageIdx === 3
-          ? Math.random() < 0.65
-          : stageIdx === 2
-            ? Math.random() < 0.35
-            : false;
 
     if (def.enemy === "drone") {
       const spriteSet = useCyber ? "cyber" : "classic";
@@ -1167,6 +1395,21 @@
       laserActive: 0,
       laserX: W * 0.5,
       twinLaser: false,
+      sigStep: 0,
+      laneDmgAccum: 0,
+      blinkCd: 2.2,
+      blinkTelegraph: 0,
+      blinkDestX: W * 0.5,
+      blinkGhosts: [],
+      sweepTelegraph: 0,
+      sweepActive: 0,
+      sweepStartAng: Math.PI * 0.5,
+      sweepEndAng: Math.PI * 0.5,
+      sweepCurAng: Math.PI * 0.5,
+      pincerTelegraph: 0,
+      lungeTimer: 0,
+      emberCd: 0,
+      omegaPhase: 1,
       hitFlash: 0,
       alive: true,
     };
@@ -1235,11 +1478,11 @@
       player.hp = Math.min(player.maxHp, player.hp + 35);
       addFloatText(player.x, player.y - 26, "+35 HP", "#4eff91");
     } else if (p.type === "overdrive") {
-      player.overdrive = 8.0;
+      player.overdrive = getShipClass().overdriveDur;
       addFloatText(player.x, player.y - 26, "TURBO ATIVADO!", "#ffbe3b");
     } else if (p.type === "bomb") {
       player.bombs = Math.min(5, player.bombs + 1);
-      addFloatText(player.x, player.y - 26, "EMP +1!", "#ff2ea6");
+      addFloatText(player.x, player.y - 26, "ESPECIAL +1!", "#ff2ea6");
     }
     updateHUD();
   }
@@ -1256,109 +1499,166 @@
     });
   }
 
-  function spawnHitSparks(x, y, vx, vy, sparkColor = "#7ef9ff") {
-    // Micro flash branco quente no ponto exato do impacto
-    hitFlashes.push({ x, y, life: 0.052, maxLife: 0.052, scale: rand(0.85, 1.15) });
+  function spawnHitSparks(x, y, vx, vy, sparkColor = "#7ef9ff", isCrit = false) {
+    // Micro flash branco quente (ou dourado intenso em crítico) no ponto exato do impacto
+    hitFlashes.push({
+      x,
+      y,
+      isCrit,
+      life: isCrit ? 0.085 : 0.052,
+      maxLife: isCrit ? 0.085 : 0.052,
+      scale: isCrit ? rand(1.2, 1.5) : rand(0.85, 1.15),
+    });
 
-    // 4 faíscas direcionais que ricocheteiam no sentido oposto ao impacto
+    // Faíscas direcionais que ricocheteiam no sentido oposto ao impacto
     const backAng = Math.atan2(-vy, -vx);
-    const count = 4;
+    const count = isCrit ? 7 : 4;
     for (let i = 0; i < count; i++) {
-      const ang = backAng + rand(-0.92, 0.92);
-      const sp = rand(145, 290);
+      const ang = backAng + rand(-0.95, 0.95);
+      const sp = rand(150, isCrit ? 340 : 290);
       particles.push({
         x,
         y,
         vx: Math.cos(ang) * sp,
         vy: Math.sin(ang) * sp,
-        size: rand(1.6, 2.8),
-        len: rand(7, 13),
+        size: rand(1.6, isCrit ? 3.4 : 2.8),
+        len: rand(7, isCrit ? 17 : 13),
         streak: true,
-        color: i === 0 ? "#ffffff" : sparkColor,
-        life: rand(0.11, 0.21),
-        maxLife: 0.21,
+        color: i === 0 ? "#ffffff" : (isCrit ? "#ffd15c" : sparkColor),
+        life: rand(0.11, 0.23),
+        maxLife: 0.23,
       });
     }
   }
 
+  function rollPlayerDamage(rawDmg) {
+    const cls = getShipClass();
+    if (cls.critChance > 0 && Math.random() < cls.critChance) {
+      return { dmg: Math.round(rawDmg * 1.5), isCrit: true };
+    }
+    return { dmg: Math.round(rawDmg), isCrit: false };
+  }
+
   function firePlayerWeapons() {
+    const cls = getShipClass();
     const lv = player.weaponLv;
     const x = player.x;
     const y = player.y - 18;
-    const speed = -710;
-    const dmg = 13 + lv * 2;
+    const speed = -710 * cls.projSpeedMul;
+    const dmg = (13 + lv * 2) * cls.dmgMul;
     const overdrive = player.overdrive > 0;
-    const lanceSprite = overdrive ? "p_lance_gold" : "p_lance_cyan";
-    const sideLance = overdrive ? "p_lance_gold" : "p_lance_blue";
+    const isRedHeavy = cls.key === "red" && lv >= 3;
+    const lanceSprite = overdrive
+      ? "p_lance_gold"
+      : isRedHeavy
+        ? "p_lance_crimson"
+        : cls.key === "gold"
+          ? "p_lance_gold"
+          : "p_lance_cyan";
+    const sideLance = overdrive
+      ? "p_lance_gold"
+      : isRedHeavy
+        ? "p_lance_crimson"
+        : "p_lance_blue";
+    const mainCol = isRedHeavy ? "#ff4d2e" : cls.key === "gold" ? "#ffbe3b" : "#2cf6ff";
+
+    const pushShot = (shot) => {
+      const rolled = rollPlayerDamage(shot.dmg);
+      shot.dmg = rolled.dmg;
+      shot.isCrit = rolled.isCrit;
+      if (rolled.isCrit) shot.color = "#ffe184";
+      pBullets.push(shot);
+    };
 
     if (lv === 1) {
-      // Nível 1 (Plasma Lance): par aerodinâmico de lanças de plasma ciano neon
-      pBullets.push({ x: x - 8, y, vx: 0, vy: speed, dmg, r: 5, color: "#2cf6ff", sprite: lanceSprite, trail: 2 });
-      pBullets.push({ x: x + 8, y, vx: 0, vy: speed, dmg, r: 5, color: "#2cf6ff", sprite: lanceSprite, trail: 2 });
-      addMuzzleFlash(-8, -20, overdrive, 0.92);
-      addMuzzleFlash(8, -20, overdrive, 0.92);
+      pushShot({ x: x - 8, y, vx: 0, vy: speed, dmg, r: 5, color: mainCol, sprite: lanceSprite, trail: 2 });
+      pushShot({ x: x + 8, y, vx: 0, vy: speed, dmg, r: 5, color: mainCol, sprite: lanceSprite, trail: 2 });
+      addMuzzleFlash(-8, -20, overdrive || cls.key !== "blue", 0.92);
+      addMuzzleFlash(8, -20, overdrive || cls.key !== "blue", 0.92);
     } else if (lv === 2) {
-      // Nível 2 (Twin Plasma + Lâminas Laterais): lanças duplas no centro + chevrons dourados nas asas
-      pBullets.push({ x: x - 7, y: y - 4, vx: 0, vy: speed * 1.03, dmg: dmg + 2, r: 5.2, color: "#2cf6ff", sprite: lanceSprite, trail: 2 });
-      pBullets.push({ x: x + 7, y: y - 4, vx: 0, vy: speed * 1.03, dmg: dmg + 2, r: 5.2, color: "#2cf6ff", sprite: lanceSprite, trail: 2 });
-      pBullets.push({ x: x - 18, y: y + 6, vx: -68, vy: speed * 0.96, dmg: dmg - 1, r: 6, color: "#ffbe3b", sprite: "p_blade_gold", trail: 1, oriented: true });
-      pBullets.push({ x: x + 18, y: y + 6, vx: 68, vy: speed * 0.96, dmg: dmg - 1, r: 6, color: "#ffbe3b", sprite: "p_blade_gold", trail: 1, oriented: true });
-      addMuzzleFlash(-7, -22, overdrive, 0.95);
-      addMuzzleFlash(7, -22, overdrive, 0.95);
+      pushShot({ x: x - 7, y: y - 4, vx: 0, vy: speed * 1.03, dmg: dmg + 2 * cls.dmgMul, r: 5.2, color: mainCol, sprite: lanceSprite, trail: 2 });
+      pushShot({ x: x + 7, y: y - 4, vx: 0, vy: speed * 1.03, dmg: dmg + 2 * cls.dmgMul, r: 5.2, color: mainCol, sprite: lanceSprite, trail: 2 });
+      pushShot({ x: x - 18, y: y + 6, vx: -68, vy: speed * 0.96, dmg: dmg - 1, r: 6, color: "#ffbe3b", sprite: "p_blade_gold", trail: 1, oriented: true });
+      pushShot({ x: x + 18, y: y + 6, vx: 68, vy: speed * 0.96, dmg: dmg - 1, r: 6, color: "#ffbe3b", sprite: "p_blade_gold", trail: 1, oriented: true });
+      addMuzzleFlash(-7, -22, overdrive || cls.key !== "blue", 0.95);
+      addMuzzleFlash(7, -22, overdrive || cls.key !== "blue", 0.95);
       addMuzzleFlash(-18, -10, true, 0.78);
       addMuzzleFlash(18, -10, true, 0.78);
     } else if (lv === 3) {
-      // Nível 3 (Heavy Spread + Micro-Mísseis Teleguiados): leque de lanças + lâminas nas asas
-      pBullets.push({ x, y: y - 6, vx: 0, vy: speed * 1.05, dmg: dmg + 3, r: 5.5, color: "#2cf6ff", sprite: lanceSprite, trail: 2 });
-      pBullets.push({ x: x - 11, y: y - 1, vx: -42, vy: speed, dmg, r: 5, color: "#5ec8ff", sprite: sideLance, trail: 2, oriented: true });
-      pBullets.push({ x: x + 11, y: y - 1, vx: 42, vy: speed, dmg, r: 5, color: "#5ec8ff", sprite: sideLance, trail: 2, oriented: true });
-      pBullets.push({ x: x - 20, y: y + 7, vx: -105, vy: speed * 0.93, dmg: dmg - 1, r: 6, color: "#ffbe3b", sprite: "p_blade_gold", trail: 1, oriented: true });
-      pBullets.push({ x: x + 20, y: y + 7, vx: 105, vy: speed * 0.93, dmg: dmg - 1, r: 6, color: "#ffbe3b", sprite: "p_blade_gold", trail: 1, oriented: true });
-      addMuzzleFlash(0, -24, overdrive, 1.05);
+      pushShot({ x, y: y - 6, vx: 0, vy: speed * 1.05, dmg: dmg + 3 * cls.dmgMul, r: isRedHeavy ? 6.8 : 5.5, color: mainCol, sprite: lanceSprite, trail: 2 });
+      pushShot({ x: x - 11, y: y - 1, vx: -42, vy: speed, dmg, r: isRedHeavy ? 5.8 : 5, color: mainCol, sprite: sideLance, trail: 2, oriented: true });
+      pushShot({ x: x + 11, y: y - 1, vx: 42, vy: speed, dmg, r: isRedHeavy ? 5.8 : 5, color: mainCol, sprite: sideLance, trail: 2, oriented: true });
+      pushShot({ x: x - 20, y: y + 7, vx: -105, vy: speed * 0.93, dmg: dmg - 1, r: 6, color: "#ffbe3b", sprite: "p_blade_gold", trail: 1, oriented: true });
+      pushShot({ x: x + 20, y: y + 7, vx: 105, vy: speed * 0.93, dmg: dmg - 1, r: 6, color: "#ffbe3b", sprite: "p_blade_gold", trail: 1, oriented: true });
+      addMuzzleFlash(0, -24, overdrive || isRedHeavy, 1.05);
       addMuzzleFlash(-16, -12, true, 0.8);
       addMuzzleFlash(16, -12, true, 0.8);
     } else if (lv === 4) {
-      // Nível 4 (Overdrive Rail-Plasma): cápsula energética central com anéis ciano-dourados + escolta lateral
-      const railSp = overdrive ? "p_rail_gold" : "p_rail_cyan";
-      pBullets.push({ x, y: y - 8, vx: 0, vy: speed * 1.08, dmg: dmg + 8, r: 8.5, color: "#2cf6ff", sprite: railSp, trail: 2 });
-      pBullets.push({ x: x - 13, y, vx: -34, vy: speed * 1.02, dmg, r: 5, color: "#5ec8ff", sprite: sideLance, trail: 2, oriented: true });
-      pBullets.push({ x: x + 13, y, vx: 34, vy: speed * 1.02, dmg, r: 5, color: "#5ec8ff", sprite: sideLance, trail: 2, oriented: true });
-      pBullets.push({ x: x - 22, y: y + 7, vx: -118, vy: speed * 0.93, dmg: dmg - 1, r: 6, color: "#ffbe3b", sprite: "p_blade_gold", trail: 1, oriented: true });
-      pBullets.push({ x: x + 22, y: y + 7, vx: 118, vy: speed * 0.93, dmg: dmg - 1, r: 6, color: "#ffbe3b", sprite: "p_blade_gold", trail: 1, oriented: true });
+      const railSp = isRedHeavy ? "p_rail_crimson" : (overdrive || cls.key === "gold" ? "p_rail_gold" : "p_rail_cyan");
+      pushShot({ x, y: y - 8, vx: 0, vy: speed * 1.08, dmg: dmg + 8 * cls.dmgMul, r: isRedHeavy ? 9.5 : 8.5, color: mainCol, sprite: railSp, trail: 2 });
+      pushShot({ x: x - 13, y, vx: -34, vy: speed * 1.02, dmg, r: isRedHeavy ? 5.8 : 5, color: mainCol, sprite: sideLance, trail: 2, oriented: true });
+      pushShot({ x: x + 13, y, vx: 34, vy: speed * 1.02, dmg, r: isRedHeavy ? 5.8 : 5, color: mainCol, sprite: sideLance, trail: 2, oriented: true });
+      pushShot({ x: x - 22, y: y + 7, vx: -118, vy: speed * 0.93, dmg: dmg - 1, r: 6, color: "#ffbe3b", sprite: "p_blade_gold", trail: 1, oriented: true });
+      pushShot({ x: x + 22, y: y + 7, vx: 118, vy: speed * 0.93, dmg: dmg - 1, r: 6, color: "#ffbe3b", sprite: "p_blade_gold", trail: 1, oriented: true });
       addMuzzleFlash(0, -26, true, 1.18);
-      addMuzzleFlash(-15, -15, overdrive, 0.85);
-      addMuzzleFlash(15, -15, overdrive, 0.85);
+      addMuzzleFlash(-15, -15, overdrive || isRedHeavy, 0.85);
+      addMuzzleFlash(15, -15, overdrive || isRedHeavy, 0.85);
     } else {
-      // Nível 5 / Máximo (Supreme Overdrive Rail-Plasma)
-      pBullets.push({ x: x - 8, y: y - 8, vx: -10, vy: speed * 1.1, dmg: dmg + 6, r: 8, color: "#ffbe3b", sprite: "p_rail_gold", trail: 2, oriented: true });
-      pBullets.push({ x: x + 8, y: y - 8, vx: 10, vy: speed * 1.1, dmg: dmg + 6, r: 8, color: "#2cf6ff", sprite: overdrive ? "p_rail_gold" : "p_rail_cyan", trail: 2, oriented: true });
-      pBullets.push({ x: x - 18, y: y + 1, vx: -68, vy: speed * 1.02, dmg: dmg + 1, r: 5, color: "#2cf6ff", sprite: lanceSprite, trail: 2, oriented: true });
-      pBullets.push({ x: x + 18, y: y + 1, vx: 68, vy: speed * 1.02, dmg: dmg + 1, r: 5, color: "#2cf6ff", sprite: lanceSprite, trail: 2, oriented: true });
-      pBullets.push({ x: x - 25, y: y + 8, vx: -138, vy: speed * 0.93, dmg, r: 6, color: "#ffbe3b", sprite: "p_blade_gold", trail: 1, oriented: true });
-      pBullets.push({ x: x + 25, y: y + 8, vx: 138, vy: speed * 0.93, dmg, r: 6, color: "#ffbe3b", sprite: "p_blade_gold", trail: 1, oriented: true });
+      const railA = isRedHeavy ? "p_rail_crimson" : "p_rail_gold";
+      const railB = isRedHeavy ? "p_rail_crimson" : (overdrive || cls.key === "gold" ? "p_rail_gold" : "p_rail_cyan");
+      pushShot({ x: x - 8, y: y - 8, vx: -10, vy: speed * 1.1, dmg: dmg + 6 * cls.dmgMul, r: isRedHeavy ? 9 : 8, color: mainCol, sprite: railA, trail: 2, oriented: true });
+      pushShot({ x: x + 8, y: y - 8, vx: 10, vy: speed * 1.1, dmg: dmg + 6 * cls.dmgMul, r: isRedHeavy ? 9 : 8, color: mainCol, sprite: railB, trail: 2, oriented: true });
+      pushShot({ x: x - 18, y: y + 1, vx: -68, vy: speed * 1.02, dmg: dmg + 1, r: isRedHeavy ? 5.8 : 5, color: mainCol, sprite: lanceSprite, trail: 2, oriented: true });
+      pushShot({ x: x + 18, y: y + 1, vx: 68, vy: speed * 1.02, dmg: dmg + 1, r: isRedHeavy ? 5.8 : 5, color: mainCol, sprite: lanceSprite, trail: 2, oriented: true });
+      pushShot({ x: x - 25, y: y + 8, vx: -138, vy: speed * 0.93, dmg, r: 6, color: "#ffbe3b", sprite: "p_blade_gold", trail: 1, oriented: true });
+      pushShot({ x: x + 25, y: y + 8, vx: 138, vy: speed * 0.93, dmg, r: 6, color: "#ffbe3b", sprite: "p_blade_gold", trail: 1, oriented: true });
       addMuzzleFlash(-8, -26, true, 1.15);
-      addMuzzleFlash(8, -26, overdrive, 1.15);
+      addMuzzleFlash(8, -26, overdrive || isRedHeavy, 1.15);
       addMuzzleFlash(-22, -11, true, 0.85);
       addMuzzleFlash(22, -11, true, 0.85);
+    }
+
+    // Drones Orbitais Dourados (Enxame Valquíria ativo) disparam sincronizados com o jogador
+    if (valkyrieDronesTimer > 0) {
+      const bob = Math.sin(time * 7.5) * 4;
+      for (const side of [-1, 1]) {
+        const dx = player.x + side * 36;
+        const dy = player.y + 4 + bob * side;
+        pushShot({
+          x: dx,
+          y: dy - 10,
+          vx: 0,
+          vy: speed * 1.06,
+          dmg: (11 + lv * 1.8) * cls.dmgMul,
+          r: 4.8,
+          color: "#ffd15c",
+          sprite: "p_lance_gold",
+          trail: 1,
+        });
+      }
     }
 
     window.sfx.shoot(lv, overdrive);
   }
 
   function fireHomingMissile() {
-    // Micro-mísseis teleguiados liberados a partir do Nível 3!
     if (player.weaponLv < 3) return;
-    const missileDmg = player.weaponLv >= 5 ? 30 : player.weaponLv === 4 ? 24 : 18;
+    const cls = getShipClass();
+    const baseMissileDmg = (player.weaponLv >= 5 ? 30 : player.weaponLv === 4 ? 24 : 18) * cls.dmgMul;
+    const splashR = cls.key === "red" ? 45 : 0;
     for (const side of [-1, 1]) {
+      const rolled = rollPlayerDamage(baseMissileDmg);
       pBullets.push({
         x: player.x + side * 19,
         y: player.y + 2,
         vx: side * 115,
-        vy: -250,
-        dmg: missileDmg,
+        vy: -250 * cls.projSpeedMul,
+        dmg: rolled.dmg,
+        isCrit: rolled.isCrit,
+        splashR,
         r: 5.5,
-        color: "#ffbe3b",
-        sprite: "p_missile",
+        color: cls.key === "red" ? "#ff5c3b" : "#ffbe3b",
+        sprite: cls.key === "gold" ? "p_missile_gold" : "p_missile",
         homing: true,
         smokeTimer: 0,
       });
@@ -1404,30 +1704,117 @@
   function triggerBomb() {
     if (state !== "playing" || !player || player.bombs <= 0 || isStageTransitioning()) return;
     player.bombs--;
-    window.sfx.bomb();
-    shake = 18;
-    flashColor = "#2cf6ff";
-    flashAlpha = 0.65;
+    const cls = getShipClass();
 
-    // Clear enemy bullets into particles
-    for (const b of eBullets) {
-      burstParticles(b.x, b.y, "#2cf6ff", 2, 70, 2);
-    }
-    eBullets = [];
+    if (cls.specialKey === "chrono_emp") {
+      // 1) NAVE AZUL — Pulso Temporal (chrono_emp): anel 240px + Bullet Time 3.5s (35% vel inimiga)
+      window.sfx.chronoEmp();
+      shake = 12;
+      flashColor = "#2cf6ff";
+      flashAlpha = 0.42;
+      chronoTimer = 3.5;
+      player.invuln = Math.max(player.invuln, 0.9);
+      specialWaves.push({ x: player.x, y: player.y, maxR: 240, life: 0.46, maxLife: 0.46, color: "#2cf6ff", width: 4 });
+      addFloatText(player.x, player.y - 32, "PULSO TEMPORAL!", "#2cf6ff");
 
-    // Damage all enemies
-    for (const e of enemies) {
-      e.hp -= 180;
-      e.hitFlash = 0.2;
-      burstParticles(e.x, e.y, e.color, 8, 130, 3);
-    }
+      const rSq = 240 * 240;
+      let cleared = 0;
+      for (let i = eBullets.length - 1; i >= 0; i--) {
+        const b = eBullets[i];
+        if (distSq(player.x, player.y, b.x, b.y) <= rSq) {
+          burstParticles(b.x, b.y, "#7ef9ff", 3, 85, 2.2);
+          eBullets.splice(i, 1);
+          cleared++;
+        }
+      }
+      if (cleared > 0) {
+        score += cleared * 15;
+        addFloatText(player.x, player.y - 48, `+${cleared * 15} CHRONO`, "#7ef9ff");
+      }
+      for (const e of enemies) {
+        if (e.entryTimer > 0) continue;
+        if (distSq(player.x, player.y, e.x, e.y) <= (240 + e.r) ** 2) {
+          e.hp -= 110;
+          e.hitFlash = 0.16;
+          burstParticles(e.x, e.y, "#2cf6ff", 7, 120, 2.8);
+        }
+      }
+      for (let i = bossHazards.length - 1; i >= 0; i--) {
+        const h = bossHazards[i];
+        if (h.type === "xeno_pod" && distSq(player.x, player.y, h.x, h.y) <= (240 + h.r) ** 2) {
+          h.hp -= 110;
+          if (h.hp <= 0) {
+            burstParticles(h.x, h.y, "#4eff91", 10, 130, 3);
+            score += 120;
+            bossHazards.splice(i, 1);
+          }
+        }
+      }
+      if (boss && boss.alive && distSq(player.x, player.y, boss.x, boss.y) <= (240 + boss.radius) ** 2) {
+        boss.hp -= 220;
+        boss.hitFlash = 0.18;
+        if (boss.hp <= 0) handleBossDefeated();
+      }
+    } else if (cls.specialKey === "mega_beam") {
+      // 2) NAVE VERMELHA — Canhão Hiper-Plasma (mega_beam): invuln 2.6s + laser vertical ~64px
+      window.sfx.megaBeam();
+      shake = 16;
+      flashColor = "#ff3f6c";
+      flashAlpha = 0.45;
+      megaBeamTimer = 2.6;
+      megaBeamTick = 0;
+      player.invuln = Math.max(player.invuln, 2.6);
+      specialWaves.push({ x: player.x, y: player.y - 18, maxR: 110, life: 0.34, maxLife: 0.34, color: "#ff4d2e", width: 3.5 });
+      addFloatText(player.x, player.y - 32, "CANHÃO HIPER-PLASMA!", "#ff5c82");
+    } else {
+      // 3) NAVE DOURADA — Enxame Valquíria (valkyrie_swarm): pulso 200px + 12 mísseis + 2 drones 6.0s
+      window.sfx.valkyrieSwarm();
+      shake = 13;
+      flashColor = "#ffbe3b";
+      flashAlpha = 0.42;
+      player.invuln = Math.max(player.invuln, 1.0);
+      valkyrieDronesTimer = 6.0;
+      specialWaves.push({ x: player.x, y: player.y, maxR: 200, life: 0.42, maxLife: 0.42, color: "#ffbe3b", width: 3.8 });
+      addFloatText(player.x, player.y - 32, "ENXAME VALQUÍRIA!", "#ffd15c");
 
-    // Heavy damage to boss
-    if (boss && boss.alive) {
-      boss.hp -= 520;
-      boss.hitFlash = 0.22;
-      burstParticles(boss.x, boss.y, "#ffbe3b", 28, 210, 4);
-      addFloatText(boss.x, boss.y, "-520 EMP!", "#ffbe3b");
+      const rSq = 200 * 200;
+      for (let i = eBullets.length - 1; i >= 0; i--) {
+        const b = eBullets[i];
+        if (distSq(player.x, player.y, b.x, b.y) <= rSq) {
+          burstParticles(b.x, b.y, "#ffd15c", 3, 85, 2.2);
+          eBullets.splice(i, 1);
+        }
+      }
+      // Interação com Singularidade Ômega: reduz tempo restante do vórtice
+      for (const h of bossHazards) {
+        if (h.type === "omega_vortex") {
+          h.timer = Math.max(0.42, h.timer - 1.25);
+          burstParticles(h.x, h.y, "#ffd15c", 14, 150, 3);
+        }
+      }
+      // Salva cinematográfica de 12 micro-mísseis dourados em arco lateral
+      for (let k = 0; k < 12; k++) {
+        const side = k % 2 === 0 ? -1 : 1;
+        const tier = Math.floor(k / 2); // 0..5
+        const fanAng = -Math.PI * 0.5 + side * (0.35 + tier * 0.16);
+        const launchSp = 280 + tier * 24;
+        const rolled = rollPlayerDamage(45);
+        pBullets.push({
+          x: player.x + side * (14 + tier * 3),
+          y: player.y - 4 + tier * 2,
+          vx: Math.cos(fanAng) * launchSp,
+          vy: Math.sin(fanAng) * launchSp,
+          dmg: rolled.dmg,
+          isCrit: rolled.isCrit,
+          r: 6,
+          color: "#ffd15c",
+          sprite: "p_missile_gold",
+          homing: true,
+          valkyrie: true,
+          trail: 2,
+          smokeTimer: 0,
+        });
+      }
     }
 
     updateHUD();
@@ -1509,13 +1896,84 @@
     }
 
     const hpRatio = boss.hp / boss.maxHp;
-    const rage = hpRatio < 0.45 ? 1.22 : 1.0;
+    let rage = hpRatio < 0.45 ? 1.22 : 1.0;
+
+    // Boss 5 (Imperador Ômega): 3 fases épicas de HP (100-65%, 65-30%, <30% Cataclismo)
+    if (boss.style === 5) {
+      if (hpRatio <= 0.65 && boss.omegaPhase < 2) {
+        boss.omegaPhase = 2;
+        shake = 12;
+        window.sfx.bossWarning();
+        specialWaves.push({ x: boss.x, y: boss.y, maxR: 260, life: 0.52, maxLife: 0.52, color: "#ffbe3b", width: 4 });
+        addFloatText(boss.x, boss.y + 52, "FASE II: SINGULARIDADE!", "#ffbe3b");
+        boss.specialTimer = 0.8;
+      }
+      if (hpRatio < 0.3 && boss.omegaPhase < 3) {
+        boss.omegaPhase = 3;
+        shake = 18;
+        flashColor = "#ff2ea6";
+        flashAlpha = 0.45;
+        window.sfx.bomb();
+        // Pulso visual de limpeza de tela na transição para o Cataclismo
+        for (const b of eBullets) {
+          burstParticles(b.x, b.y, "#ff2ea6", 2, 85, 2.2);
+        }
+        eBullets = [];
+        specialWaves.push({ x: boss.x, y: boss.y, maxR: 360, life: 0.62, maxLife: 0.62, color: "#ff2ea6", width: 5 });
+        addFloatText(boss.x, boss.y + 52, "CATACLISMO ÔMEGA!", "#ff2ea6");
+        boss.specialTimer = 0.7;
+      }
+      rage = boss.omegaPhase === 3 ? 1.3 : boss.omegaPhase === 2 ? 1.15 : 1.0;
+    }
 
     boss.prevX = boss.x;
     const minX = boss.radius + 22;
     const maxX = W - boss.radius - 22;
     const midX = W * 0.5;
     const moveRange = Math.max(48, (maxX - minX) * 0.5);
+
+    // Boss 3 Phase Blink decay & trigger
+    if (boss.style === 3) {
+      if (boss.blinkCd > 0) boss.blinkCd -= dt;
+      boss.laneDmgAccum = Math.max(0, (boss.laneDmgAccum || 0) - dt * 650);
+      for (let g = boss.blinkGhosts.length - 1; g >= 0; g--) {
+        boss.blinkGhosts[g].life -= dt;
+        if (boss.blinkGhosts[g].life <= 0) boss.blinkGhosts.splice(g, 1);
+      }
+      if (
+        boss.laneDmgAccum >= 1750 &&
+        boss.blinkCd <= 0 &&
+        boss.blinkTelegraph <= 0 &&
+        boss.laserActive <= 0 &&
+        boss.sweepActive <= 0
+      ) {
+        const lanes = [midX - moveRange * 0.85, midX, midX + moveRange * 0.85];
+        const candidates = lanes.filter((lx) => Math.abs(lx - boss.x) > 58);
+        boss.blinkDestX = candidates[Math.floor(Math.random() * candidates.length)] || midX;
+        boss.blinkTelegraph = 0.45;
+        boss.blinkCd = 5.4;
+        boss.laneDmgAccum = 0;
+      }
+      if (boss.blinkTelegraph > 0) {
+        boss.blinkTelegraph -= dt;
+        if (boss.blinkTelegraph <= 0) {
+          for (let step = 0; step <= 2; step++) {
+            const f = step / 3;
+            boss.blinkGhosts.push({
+              x: boss.x + (boss.blinkDestX - boss.x) * f,
+              y: boss.y,
+              life: 0.34 - step * 0.06,
+              maxLife: 0.34,
+            });
+          }
+          burstParticles(boss.x, boss.y, "#2cf6ff", 14, 150, 3);
+          boss.x = boss.blinkDestX;
+          boss.prevX = boss.x;
+          burstParticles(boss.x, boss.y, "#2cf6ff", 16, 170, 3.2);
+          window.sfx.warp();
+        }
+      }
+    }
 
     // Smooth continuous goal position (ZERO abrupt phase jumps!)
     let goalX = boss.x;
@@ -1531,8 +1989,9 @@
       smoothX = 4.8;
       smoothY = 3.8;
     } else if (boss.style === 2) {
-      // Rainha Xeno: curva de Lissajous / infinito (∞) graciosa
-      goalX = midX + Math.sin(boss.t * 1.1 * rage) * moveRange;
+      // Rainha Xeno: curva de Lissajous (∞) pressionando o lado onde o jogador fica parado
+      const pressBias = (player.x - midX) * 0.28;
+      goalX = clamp(midX + pressBias + Math.sin(boss.t * 1.1 * rage) * (moveRange * 0.85), minX, maxX);
       goalY = boss.targetY + Math.sin(boss.t * 2.2 * rage) * 38;
       smoothX = 5.6;
       smoothY = 5.0;
@@ -1548,15 +2007,16 @@
       smoothX = 4.4;
       smoothY = 3.6;
     } else if (boss.style === 4) {
-      // Escorpião Solar: alterna suavemente entre varredura predadora, bote em arco e órbita elíptica
-      const mBlend = 0.5 + 0.5 * Math.sin(boss.t * 0.45);
-      const trackX = midX + (player.x - midX) * 0.58 + Math.sin(boss.t * 1.45 * rage) * (moveRange * 0.55);
+      // Escorpião Solar: caçador agressivo perseguindo o eixo X do jogador com botes rápidos
+      const mBlend = 0.62 + 0.38 * Math.sin(boss.t * 0.55);
+      const trackX = midX + (player.x - midX) * 0.74 + Math.sin(boss.t * 1.5 * rage) * (moveRange * 0.38);
       const orbitX = midX + Math.cos(boss.t * 1.65 * rage) * moveRange;
       goalX = clamp(trackX * mBlend + orbitX * (1 - mBlend), minX, maxX);
-      const diveArc = Math.pow(Math.max(0, Math.sin(boss.t * 0.72 * rage)), 2) * 78;
-      goalY = boss.targetY + 10 + diveArc + Math.sin(boss.t * 2.1 * rage) * 26;
-      smoothX = 4.6;
-      smoothY = 3.8;
+      const lungeExtra = boss.lungeTimer > 0 ? Math.sin((1 - boss.lungeTimer / 0.65) * Math.PI) * 78 : 0;
+      const diveArc = Math.pow(Math.max(0, Math.sin(boss.t * 0.78 * rage)), 2) * 64 + lungeExtra;
+      goalY = boss.targetY + 10 + diveArc + Math.sin(boss.t * 2.1 * rage) * 22;
+      smoothX = 5.4;
+      smoothY = 4.6;
     } else {
       // Imperador Ômega: flutuação majestosa, flanqueamento amplo, avanço central e figura-8 tática
       const b1 = 0.5 + 0.5 * Math.sin(boss.t * 0.36);
@@ -1619,12 +2079,101 @@
       }
     }
 
+    // Boss 3 Signature: Sweep Laser (~30 deg angular sweep)
+    if (boss.sweepTelegraph > 0) {
+      boss.sweepTelegraph -= dt;
+      boss.sweepCurAng = boss.sweepStartAng;
+      if (boss.sweepTelegraph <= 0) {
+        boss.sweepActive = 1.4;
+        shake = 7;
+        window.sfx.bomb();
+        if (hpRatio < 0.45) {
+          shootAimed(boss.x - 32, boss.y + 18, 135, -0.22, "#ff2ea6", 4.2, "crystal");
+          shootAimed(boss.x + 32, boss.y + 18, 135, 0.22, "#ff2ea6", 4.2, "crystal");
+        }
+      }
+    }
+    if (boss.sweepActive > 0) {
+      boss.sweepActive -= dt;
+      const prog = clamp(1 - boss.sweepActive / 1.4, 0, 1);
+      boss.sweepCurAng = boss.sweepStartAng + (boss.sweepEndAng - boss.sweepStartAng) * prog;
+      // Hitbox de raio angular levemente menor que o brilho externo (17px)
+      const ox = boss.x;
+      const oy = boss.y + 20;
+      const rx = Math.cos(boss.sweepCurAng);
+      const ry = Math.sin(boss.sweepCurAng);
+      const dx = player.x - ox;
+      const dy = player.y - oy;
+      const along = dx * rx + dy * ry;
+      if (along > 0) {
+        const perp = Math.abs(dx * -ry + dy * rx);
+        if (perp < 17) damagePlayer(24);
+      }
+    }
+
+    // Boss 4 Signature: Solar Pincer telegraph & rage lunge embers
+    if (boss.pincerTelegraph > 0) {
+      boss.pincerTelegraph -= dt;
+      boss.chargeGlow = 1.0;
+      if (boss.pincerTelegraph <= 0) {
+        shake = 9;
+        window.sfx.bomb();
+        // Ferrão Solar central ultra-rápido
+        for (let k = 0; k < 3; k++) {
+          shootAimed(boss.x, boss.y + 28, 330 - k * 28, 0, "#ffbe3b", 5.0, "orb");
+        }
+        // Pinças laterais lançando ondas curvas de scythe convergindo em V
+        for (const side of [-1, 1]) {
+          const cx = boss.x + side * 48;
+          const cy = boss.y + 42;
+          for (let w = 0; w < 4; w++) {
+            eBullets.push({
+              x: cx + side * w * 6,
+              y: cy + w * 8,
+              vx: side * (95 + w * 18),
+              vy: 185 + w * 14,
+              ax: -side * 165,
+              r: 4.5,
+              color: "#ff6d00",
+              kind: "scythe",
+              rot: 0,
+              t: 0,
+            });
+          }
+        }
+        // Em rage, encadeia bote rápido deixando 3 brasas solares lentas
+        if (hpRatio < 0.45) {
+          boss.lungeTimer = 0.65;
+          boss.emberCd = 0.12;
+        }
+      }
+    }
+    if (boss.lungeTimer > 0) {
+      boss.lungeTimer -= dt;
+      boss.emberCd -= dt;
+      if (boss.emberCd <= 0) {
+        boss.emberCd = 0.19;
+        eBullets.push({
+          x: boss.x + rand(-24, 24),
+          y: boss.y + 26,
+          vx: rand(-22, 22),
+          vy: 76,
+          r: 4.6,
+          color: "#ffbe3b",
+          kind: "orb",
+          rot: 0,
+          spin: 2.8,
+          t: boss.t,
+        });
+      }
+    }
+
     // Attacks by boss style
     boss.fireTimer -= dt * rage;
     boss.specialTimer -= dt * rage;
 
     if (boss.style === 1) {
-      // CORSÁRIO DE FERRO: Orbe carregado central + dardos laterais + leque de lâminas em arco
+      // CORSÁRIO DE FERRO: cadenciado + Bomba de Estilhaços Magnéticos (flak_bomb) + janela de respiro 1.2s
       if (boss.fireTimer <= 0) {
         boss.fireTimer = 1.05;
         shootAimed(boss.x, boss.y + 24, 215, 0, "#ff1e42", 5.2, "orb");
@@ -1632,13 +2181,36 @@
         shootAimed(boss.x + 24, boss.y + 18, 205, 0.18, "#ff3f6c", 3.8, "dart");
       }
       if (boss.specialTimer <= 0) {
-        boss.specialTimer = 3.9;
-        for (let i = -2; i <= 2; i++) {
-          shootAimed(boss.x, boss.y + 28, 200, i * 0.24, "#ff6d00", 4.6, "scythe");
+        boss.specialTimer = 4.1;
+        boss.sigStep = (boss.sigStep + 1) % 2;
+        if (boss.sigStep === 1) {
+          // Arma de Assinatura: Bomba de Estilhaços Magnéticos (1 normal, 2 em rage)
+          const offsets = hpRatio < 0.45 ? [-42, 42] : [0];
+          for (const ox of offsets) {
+            bossHazards.push({
+              type: "flak_bomb",
+              x: clamp(boss.x + ox, 44, W - 44),
+              y: boss.y + 28,
+              vy: 108,
+              targetY: H * 0.46 + rand(-18, 18),
+              fuse: 0.65,
+              maxFuse: 0.65,
+              armed: false,
+              shrapnel: hpRatio < 0.45 ? 8 : 6,
+              r: 14,
+              t: 0,
+            });
+          }
+        } else {
+          for (let i = -2; i <= 2; i++) {
+            shootAimed(boss.x, boss.y + 28, 200, i * 0.24, "#ff6d00", 4.6, "scythe");
+          }
         }
+        // Janela clara de respiro (1.2s) após o especial
+        boss.fireTimer = Math.max(boss.fireTimer, 1.2);
       }
     } else if (boss.style === 2) {
-      // RAINHA XENO: espiral contínua de cristais rotativos + foices laterais e orbes
+      // RAINHA XENO: espiral + Casulos Bio-Plasma destrutíveis (xeno_pod)
       if (boss.fireTimer <= 0) {
         boss.fireTimer = 0.26;
         boss.spiralAng += 0.42;
@@ -1660,14 +2232,38 @@
         }
       }
       if (boss.specialTimer <= 0) {
-        boss.specialTimer = 3.2;
-        for (const side of [-1, 1]) {
-          shootAimed(boss.x + side * 34, boss.y + 18, 240, 0, "#ff1e42", 5.2, "orb");
-          shootAimed(boss.x + side * 34, boss.y + 18, 225, side * 0.22, "#ff6d00", 4.6, "scythe");
+        boss.specialTimer = 3.5;
+        boss.sigStep = (boss.sigStep + 1) % 2;
+        if (boss.sigStep === 1) {
+          // Arma de Assinatura: Casulos Bio-Plasma (2 normal, 3 em rage)
+          const count = hpRatio < 0.45 ? 3 : 2;
+          for (let k = 0; k < count; k++) {
+            const tx = clamp(W * (count === 3 ? 0.2 + k * 0.3 : 0.28 + k * 0.44) + rand(-18, 18), 42, W - 42);
+            const ty = rand(H * 0.29, H * 0.42);
+            bossHazards.push({
+              type: "xeno_pod",
+              x: boss.x + (k - (count - 1) * 0.5) * 26,
+              y: boss.y + 22,
+              tx,
+              ty,
+              hp: 110,
+              maxHp: 110,
+              hatchTimer: 1.8,
+              maxHatch: 1.8,
+              r: 16,
+              hitFlash: 0,
+              t: 0,
+            });
+          }
+        } else {
+          for (const side of [-1, 1]) {
+            shootAimed(boss.x + side * 34, boss.y + 18, 240, 0, "#ff1e42", 5.2, "orb");
+            shootAimed(boss.x + side * 34, boss.y + 18, 225, side * 0.22, "#ff6d00", 4.6, "scythe");
+          }
         }
       }
     } else if (boss.style === 3) {
-      // SENTINELA AZUL: torres duplas de lâminas + anel de orbes + feixe pesado carmesim periódico
+      // SENTINELA AZUL: torres duplas + Varredura de Laser Angular (sweep_laser)
       if (boss.fireTimer <= 0) {
         boss.fireTimer = 0.78;
         for (const side of [-1, 1]) {
@@ -1676,10 +2272,18 @@
         }
       }
       if (boss.specialTimer <= 0) {
-        boss.specialTimer = 3.2;
-        boss.attackStep = (boss.attackStep + 1) % 2;
+        boss.specialTimer = 3.3;
+        boss.attackStep = (boss.attackStep + 1) % 3;
         if (boss.attackStep === 0) {
           shootRadial(boss.x, boss.y + 12, 12, 175, boss.t, "#ff1e42", 5.0, "orb");
+        } else if (boss.attackStep === 1) {
+          // Arma de Assinatura: Varredura de Laser Angular (~30 graus = 0.52 rad)
+          const aimA = clamp(Math.atan2(player.y - (boss.y + 20), player.x - boss.x), Math.PI * 0.22, Math.PI * 0.78);
+          const sweepDir = player.x >= boss.x ? 1 : -1;
+          boss.sweepStartAng = aimA - sweepDir * 0.26;
+          boss.sweepEndAng = aimA + sweepDir * 0.26;
+          boss.sweepCurAng = boss.sweepStartAng;
+          boss.sweepTelegraph = 0.85;
         } else {
           boss.twinLaser = false;
           boss.laserX = player.x;
@@ -1688,7 +2292,7 @@
         }
       }
     } else if (boss.style === 4) {
-      // ESCORPIÃO SOLAR: Pinça de foices solares + anel de orbes carregados + feixe pesado carmesim!
+      // ESCORPIÃO SOLAR: Pinça de foices + Ferrão Solar + Pinça em V (solar_pincer)
       if (boss.fireTimer <= 0) {
         boss.fireTimer = hpRatio < 0.45 ? 0.56 : 0.72;
         boss.chargeGlow = 0.75;
@@ -1710,32 +2314,30 @@
             shootAimed(boss.x, boss.y - 38, 255, i * 0.18, "#ff2ea6", 4.2, "crystal");
           }
         } else if (boss.attackStep === 1) {
-          // Feixe de Laser Pesado (Telegraph ~0.85s + Beam carmesim)
+          // Arma de Assinatura: Ferrão Solar + Pinça em V (~0.85s telegraph)
+          boss.pincerTelegraph = 0.85;
+          burstParticles(boss.x, boss.y + 24, "#ffbe3b", 16, 150, 3.2);
+        } else {
           boss.twinLaser = false;
           boss.laserX = player.x;
           boss.laserTelegraph = 0.85;
-          burstParticles(boss.x, boss.y + 20, "#ff3f6c", 18, 160, 3.5);
-        } else {
-          for (let i = -3; i <= 3; i++) {
-            shootAimed(boss.x, boss.y + 26, 235, i * 0.22, "#ff6d00", 4.6, "scythe");
-          }
           shootRadial(boss.x, boss.y, 8, 160, boss.t * 2.2, "#ff2ea6", 4.2, "crystal");
         }
       }
     } else {
-      // IMPERADOR ÔMEGA (Boss Final): espirais carmesim/magenta + salvas de orbes + foices + raios gêmeos!
+      // IMPERADOR ÔMEGA (Boss Final em 3 Fases + Singularidade Ômega)
       if (boss.fireTimer <= 0) {
-        boss.fireTimer = hpRatio < 0.4 ? 0.22 : 0.3;
-        boss.spiralAng += hpRatio < 0.5 ? 0.46 : 0.36;
-        const arms = hpRatio < 0.45 ? 4 : 3;
+        boss.fireTimer = boss.omegaPhase === 3 ? 0.21 : boss.omegaPhase === 2 ? 0.26 : 0.31;
+        boss.spiralAng += boss.omegaPhase >= 2 ? 0.44 : 0.36;
+        const arms = boss.omegaPhase === 3 ? 4 : 3;
         for (let a = 0; a < arms; a++) {
           const ang = boss.spiralAng + (Math.PI * 2 * a) / arms;
           const isCrystal = a % 2 === 1;
           eBullets.push({
             x: boss.x,
             y: boss.y + 16,
-            vx: Math.cos(ang) * 210,
-            vy: Math.sin(ang) * 210,
+            vx: Math.cos(ang) * 205,
+            vy: Math.sin(ang) * 205,
             r: 3.9,
             color: isCrystal ? "#ff2ea6" : "#ff1e42",
             kind: isCrystal ? "crystal" : "dart",
@@ -1746,11 +2348,30 @@
         }
       }
       if (boss.specialTimer <= 0) {
-        boss.specialTimer = hpRatio < 0.45 ? 2.4 : 3.2;
+        boss.specialTimer = boss.omegaPhase === 3 ? 2.6 : boss.omegaPhase === 2 ? 3.0 : 3.4;
         boss.attackStep = (boss.attackStep + 1) % 4;
         boss.chargeGlow = 1.0;
 
-        if (boss.attackStep === 0) {
+        const hasActiveVortex = bossHazards.some((h) => h.type === "omega_vortex");
+        const triggerVortex =
+          !hasActiveVortex &&
+          ((boss.omegaPhase === 2 && boss.attackStep === 3) ||
+            (boss.omegaPhase === 3 && (boss.attackStep === 1 || boss.attackStep === 3)));
+
+        if (triggerVortex) {
+          // Arma de Assinatura: Singularidade Ômega (vórtice gravitacional 3.2s + Supernova)
+          window.sfx.vortexHum();
+          bossHazards.push({
+            type: "omega_vortex",
+            x: W * 0.5,
+            y: H * 0.31,
+            timer: 3.2,
+            maxTimer: 3.2,
+            emitCd: 0.24,
+            rot: 0,
+            r: 28,
+          });
+        } else if (boss.attackStep === 0) {
           const cannons = [-74, -46, 46, 74];
           for (const cx of cannons) {
             burstParticles(boss.x + cx, boss.y + 34, "#ff1e42", 6, 95, 2.5);
@@ -1758,11 +2379,9 @@
             shootAimed(boss.x + cx, boss.y + 34, 240, cx < 0 ? -0.14 : 0.14, "#ff6d00", 4.5, "scythe");
           }
         } else if (boss.attackStep === 1) {
-          // Anel Duplo Contra-Rotativo (Orbes carmesim + Cristais magenta)
           shootRadial(boss.x, boss.y + 10, 14, 195, boss.t * 1.2, "#ff1e42", 5.0, "orb");
           shootRadial(boss.x, boss.y + 10, 12, 155, -boss.t * 1.5, "#ff2ea6", 4.2, "crystal");
         } else if (boss.attackStep === 2) {
-          // Raios Gêmeos Pesados (~0.85s telegraph) + leque de lâminas em arco
           boss.twinLaser = true;
           boss.laserTelegraph = 0.85;
           for (let i = -2; i <= 2; i++) {
@@ -1772,9 +2391,6 @@
           for (let i = -3; i <= 3; i++) {
             shootAimed(boss.x, boss.y + 24, 245, i * 0.17, "#ff6d00", 4.6, "scythe");
           }
-          if (hpRatio < 0.55) {
-            shootRadial(boss.x, boss.y + 8, 16, 175, boss.t * 2.0, "#ff1e42", 5.0, "orb");
-          }
         }
       }
     }
@@ -1783,6 +2399,7 @@
   function handleBossDefeated() {
     boss.alive = false;
     eBullets = [];
+    bossHazards = [];
     shake = 24;
     flashColor = "#ffbe3b";
     flashAlpha = 0.72;
@@ -1959,10 +2576,71 @@
       if (player.overdrive < 0) player.overdrive = 0;
     }
 
+    // Smooth horizontal velocity tracking for Fighter predictive AI
+    const instVx = (player.x - (player.prevX ?? player.x)) / Math.max(0.001, dt);
+    player.vx = (player.vx || 0) + (instVx - (player.vx || 0)) * (1 - Math.exp(-10 * dt));
+    player.prevX = player.x;
+
+    // Active Ship Specials timers & continuous effects
+    if (chronoTimer > 0) chronoTimer = Math.max(0, chronoTimer - dt);
+    if (valkyrieDronesTimer > 0) valkyrieDronesTimer = Math.max(0, valkyrieDronesTimer - dt);
+    const enemyDt = chronoTimer > 0 ? dt * 0.35 : dt;
+
+    for (let i = specialWaves.length - 1; i >= 0; i--) {
+      specialWaves[i].life -= dt;
+      if (specialWaves[i].life <= 0) specialWaves.splice(i, 1);
+    }
+
+    // Red Ship Special: Canhão Hiper-Plasma (mega_beam)
+    if (megaBeamTimer > 0 && !isStageTransitioning()) {
+      megaBeamTimer = Math.max(0, megaBeamTimer - dt);
+      shake = Math.max(shake, 3.2);
+      const beamHalfW = 36; // ~64px visual core + margin
+
+      // Vaporiza instantaneamente projéteis inimigos, flak_bombs e xeno_pods na linha do feixe
+      for (let i = eBullets.length - 1; i >= 0; i--) {
+        const b = eBullets[i];
+        if (b.y < player.y && Math.abs(b.x - player.x) <= beamHalfW + b.r) {
+          burstParticles(b.x, b.y, "#ff8f3f", 2, 90, 2);
+          eBullets.splice(i, 1);
+        }
+      }
+      for (let i = bossHazards.length - 1; i >= 0; i--) {
+        const h = bossHazards[i];
+        if ((h.type === "xeno_pod" || h.type === "flak_bomb") && h.y < player.y && Math.abs(h.x - player.x) <= beamHalfW + h.r) {
+          burstParticles(h.x, h.y, "#ffbe3b", 10, 140, 3);
+          score += 120;
+          bossHazards.splice(i, 1);
+        }
+      }
+
+      megaBeamTick -= dt;
+      if (megaBeamTick <= 0) {
+        megaBeamTick = 0.06;
+        for (const e of enemies) {
+          if (e.entryTimer > 0) continue;
+          if (e.y < player.y && Math.abs(e.x - player.x) <= beamHalfW + e.r) {
+            e.hp -= 34; // ~566 DPS
+            e.hitFlash = 0.07;
+            spawnHitSparks(clamp(player.x, e.x - e.r, e.x + e.r), e.y + e.r * 0.4, 0, -500, "#ff6c2b");
+          }
+        }
+        if (boss && boss.alive && boss.y < player.y && Math.abs(boss.x - player.x) <= beamHalfW + boss.radius) {
+          boss.hp -= 28; // ~466 DPS contínuo no Boss
+          boss.laneDmgAccum = (boss.laneDmgAccum || 0) + 28;
+          boss.hitFlash = 0.06;
+          spawnHitSparks(clamp(player.x, boss.x - boss.radius * 0.6, boss.x + boss.radius * 0.6), boss.y + boss.radius * 0.5, 0, -500, "#ffbe3b");
+          if (boss.hp <= 0) handleBossDefeated();
+        }
+      }
+    }
+
     // Auto-fire (disabled during stage transitions so shooting stops cleanly)
     if (!isStageTransitioning()) {
+      const cls = getShipClass();
+      const chronoFireBoost = chronoTimer > 0 ? 0.8 : 1.0;
       player.fireCd -= dt;
-      const baseRate = player.overdrive > 0 ? 0.085 : 0.145;
+      const baseRate = (player.overdrive > 0 ? cls.overdriveFireCd : cls.fireCd) * chronoFireBoost;
       if (player.fireCd <= 0) {
         player.fireCd = baseRate;
         firePlayerWeapons();
@@ -1970,7 +2648,7 @@
 
       player.missileCd -= dt;
       if (player.missileCd <= 0) {
-        player.missileCd = player.overdrive > 0 ? 0.55 : 0.9;
+        player.missileCd = player.overdrive > 0 ? cls.overdriveMissileCd : cls.missileCd;
         fireHomingMissile();
       }
     }
@@ -1984,17 +2662,17 @@
       }
     }
 
-    // Wave spawning
+    // Wave spawning (scaled by enemyDt during Bullet Time)
     if (!bossSpawned && !isStageTransitioning()) {
       if (spawnQueue.length > 0) {
-        spawnTimer += dt;
+        spawnTimer += enemyDt;
         while (spawnQueue.length > 0 && spawnQueue[0].delay <= spawnTimer) {
           spawnEnemy(spawnQueue.shift());
         }
       } else if (enemies.length === 0) {
         const st = STAGES[stageIdx];
         if (waveIdx < st.waves.length - 1) {
-          betweenWaveTimer += dt;
+          betweenWaveTimer += enemyDt;
           if (betweenWaveTimer >= 0.85) {
             betweenWaveTimer = 0;
             waveIdx++;
@@ -2026,6 +2704,30 @@
       if (hitFlashes[i].life <= 0) hitFlashes.splice(i, 1);
     }
 
+    // Helper for Red ship missile AoE splash (45px)
+    const applyMissileSplash = (sx, sy, baseDmg) => {
+      specialWaves.push({ x: sx, y: sy, maxR: 45, life: 0.22, maxLife: 0.22, color: "#ff5c3b", width: 2.5 });
+      const splashDmg = Math.round(baseDmg * 0.55);
+      for (const oe of enemies) {
+        if (oe.entryTimer > 0) continue;
+        if (distSq(sx, sy, oe.x, oe.y) <= (45 + oe.r) ** 2) {
+          oe.hp -= splashDmg;
+          oe.hitFlash = 0.08;
+        }
+      }
+      for (let hi = bossHazards.length - 1; hi >= 0; hi--) {
+        const h = bossHazards[hi];
+        if (h.type === "xeno_pod" && distSq(sx, sy, h.x, h.y) <= (45 + h.r) ** 2) {
+          h.hp -= splashDmg;
+          if (h.hp <= 0) {
+            burstParticles(h.x, h.y, "#4eff91", 10, 130, 3);
+            score += 120;
+            bossHazards.splice(hi, 1);
+          }
+        }
+      }
+    };
+
     // Update player bullets
     for (let i = pBullets.length - 1; i >= 0; i--) {
       const b = pBullets[i];
@@ -2033,17 +2735,25 @@
         let target = null;
         let best = Infinity;
         for (const e of enemies) {
+          if (e.entryTimer > 0) continue;
           const d = distSq(b.x, b.y, e.x, e.y);
           if (d < best) { best = d; target = e; }
+        }
+        // Homing missiles & Valkyrie Swarm also lock onto destructible xeno_pods!
+        for (const h of bossHazards) {
+          if (h.type === "xeno_pod") {
+            const d = distSq(b.x, b.y, h.x, h.y) * 0.85;
+            if (d < best) { best = d; target = h; }
+          }
         }
         if (!target && boss && boss.alive) target = boss;
         if (target) {
           const desired = Math.atan2(target.y - b.y, target.x - b.x);
-          const sp = 440;
-          b.vx += (Math.cos(desired) * sp - b.vx) * Math.min(1, dt * 8.5);
-          b.vy += (Math.sin(desired) * sp - b.vy) * Math.min(1, dt * 8.5);
+          const sp = b.valkyrie ? 520 : 440;
+          const turnRate = b.valkyrie ? 10.5 : 8.5;
+          b.vx += (Math.cos(desired) * sp - b.vx) * Math.min(1, dt * turnRate);
+          b.vy += (Math.sin(desired) * sp - b.vy) * Math.min(1, dt * turnRate);
         }
-        // Rastro de fumaça/propulsão nos micro-mísseis teleguiados
         b.smokeTimer = (b.smokeTimer || 0) - dt;
         if (b.smokeTimer <= 0) {
           b.smokeTimer = 0.032;
@@ -2054,7 +2764,7 @@
             vx: Math.cos(backA) * 35 + rand(-18, 18),
             vy: Math.sin(backA) * 35 + rand(-18, 18),
             size: rand(2.0, 3.4),
-            color: Math.random() < 0.45 ? "#ff9b2e" : "rgba(195, 220, 255, 0.65)",
+            color: b.valkyrie ? "#ffd15c" : (Math.random() < 0.45 ? "#ff9b2e" : "rgba(195, 220, 255, 0.65)"),
             life: 0.22,
             maxLife: 0.22,
           });
@@ -2062,30 +2772,65 @@
       }
       b.x += b.vx * dt;
       b.y += b.vy * dt;
-      if (b.y < -36 || b.x < -36 || b.x > W + 36) {
+      if (b.y < -48 || b.y > H + 48 || b.x < -48 || b.x > W + 48) {
         pBullets.splice(i, 1);
         continue;
       }
 
       let hit = false;
-      for (let j = enemies.length - 1; j >= 0; j--) {
-        const e = enemies[j];
-        if (e.entryTimer > 0) continue;
-        if (distSq(b.x, b.y, e.x, e.y) <= (e.r + b.r) ** 2) {
-          e.hp -= b.dmg;
-          e.hitFlash = 0.08;
+      // Check destructible xeno_pods first
+      for (let hi = bossHazards.length - 1; hi >= 0; hi--) {
+        const h = bossHazards[hi];
+        if (h.type !== "xeno_pod") continue;
+        if (distSq(b.x, b.y, h.x, h.y) <= (h.r + b.r) ** 2) {
+          h.hp -= b.dmg;
+          h.hitFlash = 0.08;
           hit = true;
-          spawnHitSparks(b.x, b.y, b.vx, b.vy, b.color);
-          window.sfx.hit(e.type === "tank" || e.type === "shooter");
+          spawnHitSparks(b.x, b.y, b.vx, b.vy, "#4eff91", b.isCrit);
+          if (b.splashR) applyMissileSplash(b.x, b.y, b.dmg);
+          if (h.hp <= 0) {
+            burstParticles(h.x, h.y, "#4eff91", 14, 145, 3.2);
+            score += 120;
+            window.sfx.enemyExplode(false);
+            bossHazards.splice(hi, 1);
+          } else {
+            window.sfx.hit(false);
+          }
           break;
+        }
+      }
+
+      if (!hit) {
+        for (let j = enemies.length - 1; j >= 0; j--) {
+          const e = enemies[j];
+          if (e.entryTimer > 0) continue;
+          if (distSq(b.x, b.y, e.x, e.y) <= (e.r + b.r) ** 2) {
+            // Tank frontal barrier reduces frontal shot damage by 50%
+            let appliedDmg = b.dmg;
+            if (e.type === "tank" && e.frontShieldTimer > 0 && b.y > e.y - 4) {
+              appliedDmg = Math.max(1, Math.round(appliedDmg * 0.5));
+              spawnHitSparks(b.x, b.y, b.vx, b.vy, "#2cf6ff", false);
+              window.sfx.shieldDeflect();
+            } else {
+              spawnHitSparks(b.x, b.y, b.vx, b.vy, b.color, b.isCrit);
+              window.sfx.hit(e.type === "tank" || e.type === "shooter");
+            }
+            e.hp -= appliedDmg;
+            e.hitFlash = 0.08;
+            hit = true;
+            if (b.splashR) applyMissileSplash(b.x, b.y, b.dmg);
+            break;
+          }
         }
       }
       if (!hit && boss && boss.alive) {
         if (distSq(b.x, b.y, boss.x, boss.y) <= (boss.radius + b.r) ** 2) {
           boss.hp -= b.dmg;
+          boss.laneDmgAccum = (boss.laneDmgAccum || 0) + b.dmg;
           boss.hitFlash = 0.07;
           hit = true;
-          spawnHitSparks(b.x, b.y, b.vx, b.vy, b.color);
+          spawnHitSparks(b.x, b.y, b.vx, b.vy, b.color, b.isCrit);
+          if (b.splashR) applyMissileSplash(b.x, b.y, b.dmg);
           if (boss.hp <= 0) handleBossDefeated();
           else window.sfx.hit(true);
         }
@@ -2093,15 +2838,15 @@
       if (hit) pBullets.splice(i, 1);
     }
 
-    // Update enemies
+    // Update enemies (progressive AI by stage + cyber variant, scaled by enemyDt)
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i];
-      e.t += dt;
+      e.t += enemyDt;
       if (e.hitFlash > 0) e.hitFlash -= dt;
 
       // Arrival animation (wormhole / lightspeed / hypervelocity / quantum)
       if (e.entryTimer > 0) {
-        e.entryTimer = Math.max(0, e.entryTimer - dt);
+        e.entryTimer = Math.max(0, e.entryTimer - enemyDt);
         const p = 1 - e.entryTimer / e.entryDur;
         if (e.entryStyle === "hypervelocity") {
           const eased = 1 - Math.pow(1 - p, 4);
@@ -2118,71 +2863,243 @@
         continue;
       }
 
-      if (e.type === "kamikaze") {
-        const dx = player.x - e.x;
-        const zigzag = e.movePattern === "swoop" ? Math.sin(e.t * 5.2 + e.phase) * 95 : 0;
-        e.x += (clamp(dx * 1.35, -135, 135) + zigzag) * dt;
-        e.y += e.speed * (e.movePattern === "dash" && e.t > 0.7 ? 1.25 : 1) * dt;
-      } else if (e.type === "shooter" || e.type === "tank") {
-        if (e.y < e.stopY) {
-          e.y += e.speed * dt;
-        } else if (e.movePattern === "figure8") {
-          e.x += Math.cos(e.t * 1.55 + e.phase) * 86 * dt;
-          e.y += Math.sin(e.t * 3.1 + e.phase) * 28 * dt;
-        } else if (e.movePattern === "orbit") {
-          e.x += Math.cos(e.t * 1.9 + e.phase) * 70 * dt;
-          e.y += Math.sin(e.t * 1.9 + e.phase) * 34 * dt;
-        } else {
-          // strafe
-          e.x += Math.sin(e.t * 1.45 + e.phase) * 95 * dt;
-        }
-        e.y = clamp(e.y, 48, H * 0.56);
-      } else {
-        // drone & fighter varied maneuvers
-        if (e.movePattern === "swoop") {
-          e.y += e.speed * dt;
-          e.x += Math.cos(e.t * 2.1 + e.phase) * 115 * e.dir * dt;
-        } else if (e.movePattern === "orbit") {
-          e.y += e.speed * 0.68 * dt + Math.sin(e.t * 3.2 + e.phase) * 42 * dt;
-          e.x += Math.cos(e.t * 3.2 + e.phase) * 85 * dt;
-        } else if (e.movePattern === "dash") {
-          const burst = Math.sin(e.t * 3.2 + e.phase) > 0.25 ? 1.65 : 0.45;
-          e.y += e.speed * burst * dt;
-          e.x += e.dir * (burst > 1 ? 65 : 18) * dt;
-        } else if (e.movePattern === "strafe") {
-          e.y += e.speed * 0.78 * dt;
-          e.x += Math.sign(Math.sin(e.t * 1.6 + e.phase)) * 78 * dt;
-        } else {
-          // classic sine
-          e.y += e.speed * dt;
-          e.x += Math.sin(e.t * 2.5 + e.phase) * e.drift * dt;
+      const eliteUnit = e.spriteSet === "cyber";
+      const aiLv = e.aiLevel || 1;
+
+      // Decay fighter dash ghosts
+      if (e.dashGhosts && e.dashGhosts.length > 0) {
+        for (let g = e.dashGhosts.length - 1; g >= 0; g--) {
+          e.dashGhosts[g].life -= dt;
+          if (e.dashGhosts[g].life <= 0) e.dashGhosts.splice(g, 1);
         }
       }
+
+      if (e.type === "kamikaze") {
+        // Predador Suicida com Trava: ao atingir 28% da tela, pausa/treme com flash vermelho (0.35s) e mergulha
+        if (!e.lockedOn && e.lockTimer <= 0 && e.y >= H * 0.28) {
+          e.lockTimer = 0.35;
+        }
+        if (e.lockTimer > 0) {
+          e.lockTimer -= enemyDt;
+          if (e.lockTimer <= 0) {
+            e.lockedOn = true;
+            const ang = Math.atan2(player.y - e.y, player.x - e.x);
+            const diveSp = 335 + stageIdx * 24;
+            e.diveVx = Math.cos(ang) * diveSp;
+            e.diveVy = Math.max(190, Math.sin(ang) * diveSp);
+          }
+        } else if (e.lockedOn) {
+          e.x += e.diveVx * enemyDt;
+          e.y += e.diveVy * enemyDt;
+        } else {
+          const dx = player.x - e.x;
+          const zigzag = e.movePattern === "swoop" ? Math.sin(e.t * 5.2 + e.phase) * 95 : 0;
+          e.x += (clamp(dx * 1.35, -135, 135) + zigzag) * enemyDt;
+          e.y += e.speed * enemyDt;
+        }
+      } else if (e.type === "shooter" || e.type === "tank") {
+        if (e.y < e.stopY) {
+          e.y += e.speed * enemyDt;
+        } else if (e.movePattern === "figure8") {
+          e.x += Math.cos(e.t * 1.55 + e.phase) * 86 * enemyDt;
+          e.y += Math.sin(e.t * 3.1 + e.phase) * 28 * enemyDt;
+        } else if (e.movePattern === "orbit") {
+          e.x += Math.cos(e.t * 1.9 + e.phase) * 70 * enemyDt;
+          e.y += Math.sin(e.t * 1.9 + e.phase) * 34 * enemyDt;
+        } else {
+          e.x += Math.sin(e.t * 1.45 + e.phase) * 95 * enemyDt;
+        }
+        e.y = clamp(e.y, 48, H * 0.56);
+
+        // Shooter: repulsão suave entre si para não sobrepor faixas
+        if (e.type === "shooter") {
+          for (let k = 0; k < enemies.length; k++) {
+            const o = enemies[k];
+            if (o === e || o.type !== "shooter" || o.entryTimer > 0) continue;
+            const dx = e.x - o.x;
+            const dy = e.y - o.y;
+            const d = Math.hypot(dx, dy);
+            if (d < 64 && d > 0.1) {
+              e.x += (dx / d) * (64 - d) * 1.8 * enemyDt;
+            }
+          }
+        }
+
+        // Tank: sinergia de formação (protege shooter/drone acima) + Barreira Frontal Temporária (Fase 3+)
+        if (e.type === "tank") {
+          let allyX = null;
+          let bestD = 140;
+          for (let k = 0; k < enemies.length; k++) {
+            const o = enemies[k];
+            if (o === e || (o.type !== "shooter" && o.type !== "drone") || o.entryTimer > 0) continue;
+            if (o.y < e.y + 34 && Math.abs(o.x - e.x) < bestD) {
+              bestD = Math.abs(o.x - e.x);
+              allyX = o.x;
+            }
+          }
+          if (allyX !== null) {
+            e.x += clamp((allyX - e.x) * 1.4, -52, 52) * enemyDt;
+          }
+
+          if (stageIdx >= 2 || eliteUnit) {
+            if (e.frontShieldTimer > 0) {
+              e.frontShieldTimer -= enemyDt;
+              if (e.frontShieldTimer <= 0) {
+                // Ao desativar a barreira, dispara 1 orb lento divisor (ou anel rotativo)
+                if (Math.random() < 0.65) {
+                  eBullets.push({
+                    x: e.x,
+                    y: e.y + 18,
+                    vx: 0,
+                    vy: 132,
+                    r: 5.2,
+                    color: "#ff1e42",
+                    kind: "orb",
+                    splitAtY: H * 0.5,
+                    rot: 0,
+                    spin: 3.6,
+                    t: e.t,
+                  });
+                } else {
+                  shootRadial(e.x, e.y + 12, 8, 155, e.t, "#ff2ea6", 4.2, "crystal");
+                }
+              }
+            } else {
+              e.shieldCycleTimer -= enemyDt;
+              if (e.shieldCycleTimer <= 0) {
+                e.frontShieldTimer = 2.0;
+                e.shieldCycleTimer = 5.5;
+              }
+            }
+          }
+        }
+      } else {
+        // drone & fighter varied maneuvers
+        if (e.type === "fighter" && e.dashTimer > 0) {
+          e.dashTimer -= enemyDt;
+          e.x += e.dashVx * enemyDt;
+          e.y += e.speed * 0.35 * enemyDt;
+        } else if (e.type === "drone" && aiLv >= 3) {
+          // Drone Oportunista (Fase 3+ ou cyber): flanqueia pelas laterais e fecha alinhamento com player.x
+          const flankTarget = e.y < H * 0.26 ? (e.dir > 0 ? W - 46 : 46) : player.x;
+          e.x += clamp((flankTarget - e.x) * 1.6, -135, 135) * enemyDt;
+          e.y += e.speed * 0.92 * enemyDt;
+        } else if (e.movePattern === "swoop") {
+          e.y += e.speed * enemyDt;
+          e.x += Math.cos(e.t * 2.1 + e.phase) * 115 * e.dir * enemyDt;
+        } else if (e.movePattern === "orbit") {
+          e.y += e.speed * 0.68 * enemyDt + Math.sin(e.t * 3.2 + e.phase) * 42 * enemyDt;
+          e.x += Math.cos(e.t * 3.2 + e.phase) * 85 * enemyDt;
+        } else if (e.movePattern === "dash") {
+          const burst = Math.sin(e.t * 3.2 + e.phase) > 0.25 ? 1.65 : 0.45;
+          e.y += e.speed * burst * enemyDt;
+          e.x += e.dir * (burst > 1 ? 65 : 18) * enemyDt;
+        } else if (e.movePattern === "strafe") {
+          e.y += e.speed * 0.78 * enemyDt;
+          e.x += Math.sign(Math.sin(e.t * 1.6 + e.phase)) * 78 * enemyDt;
+        } else {
+          e.y += e.speed * enemyDt;
+          e.x += Math.sin(e.t * 2.5 + e.phase) * e.drift * enemyDt;
+        }
+      }
+
       // Smart IA: enemies notice and gently dodge incoming player lasers!
       const dodgePower = e.type === "tank" ? 38 : e.type === "shooter" ? 68 : e.type === "fighter" ? 95 : 74;
       const dodgeInput = computeLaserDodge(e.x, e.y, e.r, 155, dodgePower);
-      e.dodgeVel = (e.dodgeVel || 0) + (dodgeInput - (e.dodgeVel || 0)) * (1 - Math.exp(-6.5 * dt));
-      e.x += e.dodgeVel * dt;
-      // Keep healthy spacing from the bottom/player when circling
+      if (!e.lockedOn && e.lockTimer <= 0) {
+        e.dodgeVel = (e.dodgeVel || 0) + (dodgeInput - (e.dodgeVel || 0)) * (1 - Math.exp(-6.5 * enemyDt));
+        e.x += e.dodgeVel * enemyDt;
+      }
+
+      // Fighter: Esquiva Ousada (side-dash tático, CD 3.5s) + Contra-ataque em leque de 3 projéteis!
+      if (e.type === "fighter") {
+        if (e.dashCd > 0) e.dashCd -= enemyDt;
+        if (aiLv >= 2 && e.dashCd <= 0 && e.dashTimer <= 0 && Math.abs(dodgeInput) > 0.95 && e.y > 40 && e.y < H * 0.62) {
+          const side = dodgeInput >= 0 ? 1 : (e.x > W * 0.5 ? -1 : 1);
+          e.dashVx = side * 320;
+          e.dashTimer = 0.24;
+          e.dashCd = 3.5;
+          e.dashGhosts = [
+            { x: e.x, y: e.y, life: 0.22, maxLife: 0.22 },
+            { x: e.x + side * 16, y: e.y, life: 0.26, maxLife: 0.26 },
+          ];
+          // Contra-ataque imediato com 3 projéteis em leque estreito
+          const pKind = eliteUnit ? "crystal" : "dart";
+          for (const spAng of [-0.15, 0, 0.15]) {
+            shootAimed(e.x, e.y + 14, 215, spAng, "#ff2ea6", 3.6, pKind);
+          }
+          e.fireCd = Math.max(e.fireCd, 1.3);
+        }
+      }
+
       if (e.type !== "kamikaze" && e.y > player.y - 75 && e.y < H * 0.85) {
-        e.x += (e.x < player.x ? -1 : 1) * 40 * dt;
+        e.x += (e.x < player.x ? -1 : 1) * 40 * enemyDt;
       }
       e.x = clamp(e.x, 22, W - 22);
 
-      // Enemy fire (Dardos carmesim para comuns, Cristais rotativos magenta para médios/elite)
-      e.fireCd -= dt;
+      // Drone rapid second shot in double burst (0.15s interval)
+      if (e.burstLeft > 0) {
+        e.burstTimer -= enemyDt;
+        if (e.burstTimer <= 0) {
+          e.burstLeft--;
+          e.burstTimer = 0.15;
+          shootAimed(e.x, e.y + 12, 195, 0, "#ff1e42", 3.4, eliteUnit ? "crystal" : "dart");
+        }
+      }
+
+      // Shooter charged suppression shot countdown (0.5s telegraph -> 3 fast crystals)
+      if (e.type === "shooter" && e.chargeTimer > 0) {
+        e.chargeTimer -= enemyDt;
+        if (e.chargeTimer <= 0) {
+          for (const spAng of [-0.22, 0, 0.22]) {
+            shootAimed(e.x, e.y + 16, 245, spAng, "#ff2ea6", 4.2, "crystal");
+          }
+        }
+      }
+
+      // Enemy fire
+      e.fireCd -= enemyDt;
       if (e.fireCd <= 0 && e.y > 24 && e.y < H * 0.72) {
-        const eliteUnit = e.spriteSet === "cyber";
         if (e.type === "drone") {
-          e.fireCd = rand(2.0, 3.0);
-          shootAimed(e.x, e.y + 12, 180, 0, "#ff1e42", 3.4, eliteUnit ? "crystal" : "dart");
+          e.fireCd = rand(2.0, 2.9);
+          shootAimed(e.x, e.y + 12, 185, 0, "#ff1e42", 3.4, eliteUnit ? "crystal" : "dart");
+          if (aiLv >= 3 && Math.abs(e.x - player.x) < 48) {
+            e.burstLeft = 1;
+            e.burstTimer = 0.15;
+          }
         } else if (e.type === "fighter") {
-          e.fireCd = rand(1.5, 2.3);
-          shootAimed(e.x, e.y + 14, 200, 0, "#ff1e42", 3.6, eliteUnit ? "crystal" : "dart");
+          e.fireCd = rand(1.5, 2.25);
+          // Mira Preditiva a partir da Fase 2 (0.25s na Fase 2 até 0.45s na Fase 5)
+          let aimAng = Math.atan2(player.y - (e.y + 14), player.x - e.x);
+          if (stageIdx >= 1) {
+            const leadT = 0.25 + ((stageIdx - 1) / 3) * 0.2;
+            const predX = clamp(player.x + (player.vx || 0) * leadT, 24, W - 24);
+            aimAng = Math.atan2(player.y - (e.y + 14), predX - e.x);
+          }
+          const spd = 205;
+          const kind = eliteUnit ? "crystal" : "dart";
+          eBullets.push({
+            x: e.x,
+            y: e.y + 14,
+            vx: Math.cos(aimAng) * spd,
+            vy: Math.sin(aimAng) * spd,
+            r: 3.6,
+            color: "#ff1e42",
+            kind,
+            rot: aimAng,
+            spin: kind === "crystal" ? 5.2 : 0,
+            t: e.t,
+          });
         } else if (e.type === "shooter") {
-          e.fireCd = rand(1.5, 2.1);
-          shootAimed(e.x, e.y + 16, 195, -0.18, "#ff2ea6", 4.0, "crystal");
-          shootAimed(e.x, e.y + 16, 195, 0.18, "#ff2ea6", 4.0, "crystal");
+          e.fireCd = rand(1.6, 2.2);
+          e.shotCycle = (e.shotCycle + 1) % 2;
+          if (e.shotCycle === 1 && aiLv >= 2) {
+            // Tiro de Supressão Carregado (0.5s aviso)
+            e.chargeTimer = 0.5;
+          } else {
+            shootAimed(e.x, e.y + 16, 195, -0.18, "#ff2ea6", 4.0, "crystal");
+            shootAimed(e.x, e.y + 16, 195, 0.18, "#ff2ea6", 4.0, "crystal");
+          }
         } else if (e.type === "tank") {
           e.fireCd = rand(1.7, 2.4);
           shootRadial(e.x, e.y + 10, 6, 155, e.t, "#ff2ea6", 4.2, "crystal");
@@ -2195,6 +3112,10 @@
         const big = e.type === "tank" || e.type === "shooter";
         window.sfx.enemyExplode(big);
         burstParticles(e.x, e.y, e.color, big ? 22 : 13, big ? 190 : 140, big ? 4 : 3);
+        // Kamikaze (Fases 4-5 ou cyber): destruído na metade inferior libera 4 estilhaços lentos em cruz
+        if (e.type === "kamikaze" && (stageIdx >= 3 || eliteUnit) && e.y > H * 0.5) {
+          shootRadial(e.x, e.y, 4, 135, Math.PI * 0.25, "#ff3f6c", 3.5, "dart");
+        }
         maybeDropPowerup(e.x, e.y, false);
         enemies.splice(i, 1);
         continue;
@@ -2209,20 +3130,133 @@
         continue;
       }
 
-      if (e.y > H + 50) enemies.splice(i, 1);
+      if (e.y > H + 50 || e.x < -60 || e.x > W + 60) enemies.splice(i, 1);
     }
 
-    // Update boss
-    updateBoss(dt);
+    // Update boss & boss signature hazards (scaled by enemyDt during Bullet Time)
+    updateBoss(enemyDt);
 
-    // Update enemy bullets (hitboxes justas alinhadas ao núcleo central)
-    const playerCoreR = player.radius * 0.62; // ~9.3px: hitbox justa para esquiva precisa no mobile
+    for (let i = bossHazards.length - 1; i >= 0; i--) {
+      const h = bossHazards[i];
+      h.t = (h.t || 0) + enemyDt;
+      if (h.hitFlash > 0) h.hitFlash -= dt;
+
+      if (h.type === "flak_bomb") {
+        if (!h.armed) {
+          h.y += h.vy * enemyDt;
+          if (h.y >= h.targetY) {
+            h.y = h.targetY;
+            h.armed = true;
+          }
+        } else {
+          h.fuse -= enemyDt;
+          if (h.fuse <= 0) {
+            burstParticles(h.x, h.y, "#ff9b3b", 16, 160, 3.2);
+            shootRadial(h.x, h.y, h.shrapnel, 185, h.t, "#ff1e42", 4.0, "dart");
+            window.sfx.enemyExplode(false);
+            bossHazards.splice(i, 1);
+          }
+        }
+      } else if (h.type === "xeno_pod") {
+        const ease = 1 - Math.exp(-4.2 * enemyDt);
+        h.x += (h.tx - h.x) * ease;
+        h.y += (h.ty - h.y) * ease;
+        h.hatchTimer -= enemyDt;
+        if (h.hatchTimer <= 0) {
+          burstParticles(h.x, h.y, "#4eff91", 14, 140, 3);
+          for (const side of [-1, 1]) {
+            const ang = Math.atan2(player.y - h.y, player.x - h.x) + side * 0.35;
+            eBullets.push({
+              x: h.x,
+              y: h.y,
+              vx: Math.cos(ang) * 165,
+              vy: Math.sin(ang) * 165,
+              r: 4.2,
+              color: "#4eff91",
+              kind: "spore",
+              homingTimer: 1.2,
+              rot: ang,
+              t: 0,
+            });
+          }
+          bossHazards.splice(i, 1);
+        }
+      } else if (h.type === "omega_vortex") {
+        h.timer -= enemyDt;
+        h.rot += 4.5 * enemyDt;
+
+        // Atração gravitacional suave e controlável na nave do jogador
+        if (!isPlayerControlLocked() && !isStageTransitioning()) {
+          const dx = h.x - player.x;
+          const dy = h.y - player.y;
+          const d = Math.hypot(dx, dy);
+          if (d > 26) {
+            const pull = 86 * enemyDt;
+            player.x = clamp(player.x + (dx / d) * pull, 24, W - 24);
+            player.y = clamp(player.y + (dy / d) * pull, 78, H - 34);
+          }
+        }
+
+        // Espiral de projéteis orbitando o vórtice (para nos 0.4s finais de aviso)
+        if (h.timer > 0.42) {
+          h.emitCd -= enemyDt;
+          if (h.emitCd <= 0) {
+            h.emitCd = 0.28;
+            for (let k = 0; k < 2; k++) {
+              const a = h.rot + k * Math.PI;
+              eBullets.push({
+                x: h.x + Math.cos(a) * 14,
+                y: h.y + Math.sin(a) * 14,
+                vx: Math.cos(a + 0.55) * 165,
+                vy: Math.sin(a + 0.55) * 165,
+                r: 3.9,
+                color: "#c678ff",
+                kind: "crystal",
+                rot: a,
+                spin: 5.5,
+                t: h.t,
+              });
+            }
+          }
+        }
+
+        // Supernova final (2 ondas escalonadas com corredores claros de escape)
+        if (h.timer <= 0) {
+          shake = 12;
+          window.sfx.bomb();
+          burstParticles(h.x, h.y, "#ff2ea6", 26, 210, 3.8);
+          specialWaves.push({ x: h.x, y: h.y, maxR: 220, life: 0.45, maxLife: 0.45, color: "#c678ff", width: 4 });
+          shootRadial(h.x, h.y, 10, 178, 0, "#ff1e42", 4.8, "orb");
+          shootRadial(h.x, h.y, 10, 136, Math.PI / 10, "#ff2ea6", 4.0, "crystal");
+          bossHazards.splice(i, 1);
+        }
+      }
+    }
+
+    // Update enemy bullets (hitboxes justas alinhadas ao núcleo central, escaladas por enemyDt)
+    const playerCoreR = player.radius * 0.62;
     for (let i = eBullets.length - 1; i >= 0; i--) {
       const b = eBullets[i];
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      b.t = (b.t || 0) + dt;
-      if (b.spin) b.rot = (b.rot || 0) + b.spin * dt;
+      if (b.ax) b.vx += b.ax * enemyDt;
+      if (b.homingTimer && b.homingTimer > 0) {
+        b.homingTimer -= enemyDt;
+        const desired = Math.atan2(player.y - b.y, player.x - b.x);
+        const sp = Math.hypot(b.vx, b.vy) || 165;
+        b.vx += (Math.cos(desired) * sp - b.vx) * Math.min(1, enemyDt * 2.4);
+        b.vy += (Math.sin(desired) * sp - b.vy) * Math.min(1, enemyDt * 2.4);
+      }
+      b.x += b.vx * enemyDt;
+      b.y += b.vy * enemyDt;
+      b.t = (b.t || 0) + enemyDt;
+      if (b.spin) b.rot = (b.rot || 0) + b.spin * enemyDt;
+
+      // Tank splitting orb at mid-screen
+      if (b.splitAtY && b.y >= b.splitAtY) {
+        burstParticles(b.x, b.y, "#ff3f6c", 8, 110, 2.5);
+        shootRadial(b.x, b.y, 4, 155, Math.PI * 0.25, "#ff1e42", 3.6, "dart");
+        eBullets.splice(i, 1);
+        continue;
+      }
 
       if (b.y > H + 34 || b.y < -44 || b.x < -44 || b.x > W + 44) {
         eBullets.splice(i, 1);
@@ -2315,7 +3349,22 @@
 
   function drawPlayer() {
     if (!player || state === "gameover") return;
-    if (player.invuln > 0 && Math.floor(time * 16) % 2 === 0) return;
+    if (player.invuln > 0 && megaBeamTimer <= 0 && Math.floor(time * 16) % 2 === 0) return;
+
+    // 2 Drones Orbitais Dourados (Enxame Valquíria)
+    if (valkyrieDronesTimer > 0) {
+      const droneSp = PROJ_SPRITES.valkyrie_drone;
+      const bob = Math.sin(time * 7.5) * 4;
+      const fadeAlpha = valkyrieDronesTimer < 0.6 ? valkyrieDronesTimer / 0.6 : 1;
+      ctx.save();
+      ctx.globalAlpha = fadeAlpha;
+      for (const side of [-1, 1]) {
+        const dx = player.x + side * 36;
+        const dy = player.y + 4 + bob * side;
+        ctx.drawImage(droneSp.canvas, dx - droneSp.w * 0.5, dy - droneSp.h * 0.5, droneSp.w, droneSp.h);
+      }
+      ctx.restore();
+    }
 
     ctx.save();
     ctx.translate(player.x, player.y);
@@ -2391,12 +3440,45 @@
       ctx.stroke();
     }
 
+    // Brilho de carga na ponta da nave durante Canhão Hiper-Plasma (mega_beam)
+    if (megaBeamTimer > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const r = 18 + Math.sin(time * 40) * 3;
+      const cg = ctx.createRadialGradient(0, -24, 1, 0, -24, r);
+      cg.addColorStop(0, "#ffffff");
+      cg.addColorStop(0.45, "rgba(255, 110, 45, 0.9)");
+      cg.addColorStop(1, "rgba(255, 30, 66, 0)");
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.arc(0, -24, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
   function drawEnemy(e) {
+    // Rastro de side-dash tático do Fighter (em coordenadas do mundo)
+    if (e.dashGhosts && e.dashGhosts.length > 0) {
+      const isCyberG = e.spriteSet === "cyber";
+      const idxG = clamp(e.spriteIdx ?? 0, 0, isCyberG ? 4 : 5);
+      const spG = isCyberG ? SPRITES.enemyCyber[idxG] : SPRITES.enemy[idxG];
+      for (const gh of e.dashGhosts) {
+        ctx.save();
+        ctx.translate(gh.x, gh.y);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = (gh.life / gh.maxLife) * 0.38;
+        drawSpriteCentered(spG, e.spriteSize || 48, 0);
+        ctx.restore();
+      }
+    }
+
     ctx.save();
-    ctx.translate(e.x, e.y);
+    const lockShakeX = e.lockTimer > 0 ? rand(-3.2, 3.2) : 0;
+    const lockShakeY = e.lockTimer > 0 ? rand(-2.2, 2.2) : 0;
+    ctx.translate(e.x + lockShakeX, e.y + lockShakeY);
 
     const damaged = e.hp <= e.maxHp * 0.5;
     const isCyber = e.spriteSet === "cyber";
@@ -2563,6 +3645,54 @@
       ctx.stroke();
     }
 
+    // Kamikaze: flash vermelho de trava de mira (0.35s telegraph)
+    if (e.type === "kamikaze" && e.lockTimer > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const blink = 0.55 + 0.45 * Math.sin(time * 48);
+      ctx.strokeStyle = `rgba(255, 30, 66, ${blink})`;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, e.r + 7, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Shooter: brilho de aviso do Tiro de Supressão Carregado (0.5s telegraph)
+    if (e.type === "shooter" && e.chargeTimer > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const prog = 1 - e.chargeTimer / 0.5;
+      const cr = 7 + prog * 9;
+      const cg = ctx.createRadialGradient(0, 16, 1, 0, 16, cr);
+      cg.addColorStop(0, "#ffffff");
+      cg.addColorStop(0.5, "rgba(255, 46, 166, 0.85)");
+      cg.addColorStop(1, "transparent");
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.arc(0, 16, cr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Tank: Barreira Frontal Temporária (arco de energia ciano-azul reduzindo dano frontal em 50%)
+    if (e.type === "tank" && e.frontShieldTimer > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const pulse = 0.72 + 0.28 * Math.sin(time * 18);
+      ctx.strokeStyle = `rgba(44, 246, 255, ${0.85 * pulse})`;
+      ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      ctx.arc(0, 4, e.r + 8, Math.PI * 0.15, Math.PI * 0.85);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(0, 4, e.r + 6, Math.PI * 0.22, Math.PI * 0.78);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Mini HP bar for all damaged enemies
     if (e.hp < e.maxHp) {
       const bw = Math.max(30, e.r * 1.9);
@@ -2576,6 +3706,98 @@
 
   function drawBoss() {
     if (!boss || !boss.alive) return;
+
+    // Boss 3: Phase Blink holographic trail & destination telegraph (0.45s aviso)
+    if (boss.blinkGhosts && boss.blinkGhosts.length > 0) {
+      const spB = SPRITES.boss[boss.spriteIdx || 1];
+      for (const gh of boss.blinkGhosts) {
+        ctx.save();
+        ctx.translate(gh.x, gh.y);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = (gh.life / gh.maxLife) * 0.35;
+        drawSpriteCentered(spB, boss.spriteSize || 160, 0);
+        ctx.restore();
+      }
+    }
+    if (boss.blinkTelegraph > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const blink = 0.4 + 0.6 * Math.abs(Math.sin(time * 32));
+      ctx.strokeStyle = `rgba(44, 246, 255, ${0.8 * blink})`;
+      ctx.setLineDash([8, 6]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(boss.blinkDestX, boss.y, boss.radius * 0.85, 0, Math.PI * 2);
+      ctx.moveTo(boss.x, boss.y);
+      ctx.lineTo(boss.blinkDestX, boss.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    // Boss 3 Signature: Varredura de Laser Angular (Telegraph 0.85s + Sweep Beam 1.4s)
+    if (boss.sweepTelegraph > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const blink = 0.45 + 0.55 * Math.abs(Math.sin(time * 24));
+      const ox = boss.x;
+      const oy = boss.y + 20;
+      const len = H * 1.25;
+      ctx.strokeStyle = `rgba(44, 246, 255, ${0.85 * blink})`;
+      ctx.setLineDash([12, 8]);
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(ox + Math.cos(boss.sweepStartAng) * len, oy + Math.sin(boss.sweepStartAng) * len);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(255, 46, 166, ${0.42 * blink})`;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(ox + Math.cos(boss.sweepEndAng) * len, oy + Math.sin(boss.sweepEndAng) * len);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+    if (boss.sweepActive > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const ox = boss.x;
+      const oy = boss.y + 20;
+      const len = H * 1.3;
+      ctx.translate(ox, oy);
+      ctx.rotate(boss.sweepCurAng - Math.PI * 0.5);
+      const halfW = 24 * (1 + Math.sin(time * 36) * 0.1);
+      const lg = ctx.createLinearGradient(-halfW, 0, halfW, 0);
+      lg.addColorStop(0, "rgba(44, 246, 255, 0)");
+      lg.addColorStop(0.22, "rgba(44, 180, 255, 0.6)");
+      lg.addColorStop(0.44, "#ffffff");
+      lg.addColorStop(0.56, "#ffffff");
+      lg.addColorStop(0.78, "rgba(44, 180, 255, 0.6)");
+      lg.addColorStop(1, "rgba(44, 246, 255, 0)");
+      ctx.fillStyle = lg;
+      ctx.fillRect(-halfW, 0, halfW * 2, len);
+      ctx.restore();
+    }
+
+    // Boss 4 Signature: Ferrão Solar + Pinça em V telegraph (0.85s aviso)
+    if (boss.pincerTelegraph > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const blink = 0.45 + 0.55 * Math.abs(Math.sin(time * 26));
+      ctx.strokeStyle = `rgba(255, 190, 59, ${0.85 * blink})`;
+      ctx.setLineDash([10, 7]);
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(boss.x, boss.y + 28);
+      ctx.lineTo(player.x, player.y);
+      ctx.moveTo(boss.x - 48, boss.y + 42);
+      ctx.lineTo(boss.x, H * 0.72);
+      ctx.moveTo(boss.x + 48, boss.y + 42);
+      ctx.lineTo(boss.x, H * 0.72);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
 
     // Feixe de Laser Pesado do Boss (Telegraph ~0.85s piscando + Beam grosso pulsante carmesim sem shadowBlur!)
     if (boss.laserTelegraph > 0) {
@@ -3045,6 +4267,97 @@
     ctx.restore();
   }
 
+  function drawBossHazards() {
+    for (const h of bossHazards) {
+      if (h.type === "flak_bomb") {
+        ctx.save();
+        ctx.translate(h.x, h.y);
+        const pulse = h.armed ? 1 + 0.25 * Math.sin(time * 32) : 1 + 0.08 * Math.sin(time * 12);
+        if (h.armed) {
+          const warnProg = 1 - clamp(h.fuse / h.maxFuse, 0, 1);
+          ctx.strokeStyle = `rgba(255, 155, 59, ${0.35 + warnProg * 0.55})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, h.r + 6 + warnProg * 16, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.scale(pulse, pulse);
+        const g = ctx.createRadialGradient(0, 0, 2, 0, 0, h.r + 6);
+        g.addColorStop(0, "#ffffff");
+        g.addColorStop(0.4, "#ffbe3b");
+        g.addColorStop(0.8, "#ff1e42");
+        g.addColorStop(1, "transparent");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, h.r + 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (h.type === "xeno_pod") {
+        ctx.save();
+        ctx.translate(h.x, h.y);
+        const urgent = h.hatchTimer < 0.55;
+        const pulse = 1 + (urgent ? 0.16 * Math.sin(time * 36) : 0.07 * Math.sin(time * 10));
+        ctx.scale(pulse, pulse);
+        const g = ctx.createRadialGradient(0, 0, 2, 0, 0, h.r + 5);
+        g.addColorStop(0, h.hitFlash > 0 ? "#ffffff" : "#e2ffea");
+        g.addColorStop(0.45, "#4eff91");
+        g.addColorStop(0.85, "rgba(44, 246, 255, 0.45)");
+        g.addColorStop(1, "transparent");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, h.r + 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = urgent ? "#ff2ea6" : "#4eff91";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, h.r * 0.78, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Barra de HP do casulo destrutível
+        if (h.hp < h.maxHp) {
+          ctx.fillStyle = "rgba(0,0,0,0.7)";
+          ctx.fillRect(h.x - 14, h.y - h.r - 10, 28, 3.5);
+          ctx.fillStyle = "#4eff91";
+          ctx.fillRect(h.x - 14, h.y - h.r - 10, 28 * clamp(h.hp / h.maxHp, 0, 1), 3.5);
+        }
+      } else if (h.type === "omega_vortex") {
+        ctx.save();
+        ctx.translate(h.x, h.y);
+        ctx.globalCompositeOperation = "lighter";
+        const collapsing = h.timer <= 0.42;
+        const blink = collapsing ? (0.4 + 0.6 * Math.abs(Math.sin(time * 42))) : 1;
+        const vr = h.r + Math.sin(time * 12) * 4;
+
+        const g = ctx.createRadialGradient(0, 0, 3, 0, 0, vr * 2.1);
+        g.addColorStop(0, collapsing ? "#ffffff" : "#160524");
+        g.addColorStop(0.32, `rgba(198, 120, 255, ${0.85 * blink})`);
+        g.addColorStop(0.68, `rgba(255, 46, 166, ${0.42 * blink})`);
+        g.addColorStop(1, "transparent");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, vr * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.rotate(h.rot);
+        ctx.strokeStyle = `rgba(44, 246, 255, ${0.75 * blink})`;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([10, 7]);
+        ctx.beginPath();
+        ctx.arc(0, 0, vr * 1.15, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.rotate(-h.rot * 1.8);
+        ctx.strokeStyle = `rgba(255, 190, 59, ${0.75 * blink})`;
+        ctx.beginPath();
+        ctx.arc(0, 0, vr * 0.72, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+    }
+  }
+
   function render() {
     ctx.save();
     if (shake > 0) {
@@ -3056,6 +4369,58 @@
     // Power-ups (hexagonal sci-fi pods)
     for (const p of powerups) {
       drawPowerupPod(p);
+    }
+
+    // Ondas expansivas dos Especiais (Pulso Temporal, Valquíria, Splash e Boss)
+    if (specialWaves.length > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (const sw of specialWaves) {
+        const p = clamp(1 - sw.life / sw.maxLife, 0, 1);
+        const r = sw.maxR * (0.12 + 0.88 * (1 - Math.pow(1 - p, 2)));
+        ctx.globalAlpha = 1 - p;
+        ctx.strokeStyle = sw.color;
+        ctx.lineWidth = sw.width * (1 - p * 0.5);
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Red Ship Special: Canhão Hiper-Plasma (mega_beam ~64px vertical colossal)
+    if (megaBeamTimer > 0 && player && state !== "gameover") {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const fadeOut = megaBeamTimer < 0.25 ? megaBeamTimer / 0.25 : 1;
+      const pulse = 1 + Math.sin(time * 44) * 0.08;
+      const halfW = 32 * pulse * fadeOut;
+      const bx = player.x;
+      const yEnd = player.y - 22;
+
+      const lg = ctx.createLinearGradient(bx - halfW, 0, bx + halfW, 0);
+      lg.addColorStop(0, "rgba(255, 30, 66, 0)");
+      lg.addColorStop(0.16, "rgba(255, 45, 30, 0.58)");
+      lg.addColorStop(0.34, "rgba(255, 135, 40, 0.94)");
+      lg.addColorStop(0.45, "#ffffff");
+      lg.addColorStop(0.55, "#ffffff");
+      lg.addColorStop(0.66, "rgba(255, 135, 40, 0.94)");
+      lg.addColorStop(0.84, "rgba(255, 45, 30, 0.58)");
+      lg.addColorStop(1, "rgba(255, 30, 66, 0)");
+      ctx.fillStyle = lg;
+      ctx.fillRect(bx - halfW, 0, halfW * 2, Math.max(0, yEnd));
+
+      // Anéis de energia subindo pelo feixe
+      const step = 58;
+      const off = (time * 680) % step;
+      ctx.strokeStyle = `rgba(255, 235, 190, ${0.72 * fadeOut})`;
+      ctx.lineWidth = 2.2;
+      for (let ry = yEnd - off; ry > 0; ry -= step) {
+        ctx.beginPath();
+        ctx.ellipse(bx, ry, halfW * 0.72, 5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     // ==================== TIROS DO JOGADOR (PRÉ-RENDERIZADOS + RASTRO + LIGHTER) ====================
@@ -3104,7 +4469,8 @@
     }
     ctx.restore();
 
-    // Enemies & Boss
+    // Enemies, Boss Hazards & Boss
+    drawBossHazards();
     for (const e of enemies) drawEnemy(e);
     drawBoss();
 
@@ -3149,6 +4515,10 @@
         ctx.rotate(b.rot || 0);
         ctx.drawImage(ring.canvas, -ring.w * 0.5, -ring.h * 0.5, ring.w, ring.h);
         ctx.restore();
+      } else if (kind === "spore") {
+        const sp = PROJ_SPRITES.e_bio_spore;
+        const pulse = 0.9 + 0.14 * Math.sin((b.t || 0) * 16);
+        ctx.drawImage(sp.canvas, b.x - sp.w * 0.5 * pulse, b.y - sp.h * 0.5 * pulse, sp.w * pulse, sp.h * pulse);
       } else if (kind === "crystal") {
         // Inimigos médios/elite: Cristais rotativos magenta/roxo
         const sp = PROJ_SPRITES.e_crystal_magenta;
@@ -3184,13 +4554,13 @@
     }
     ctx.restore();
 
-    // Micro flashes brancos de impacto (Hit Flashes)
+    // Micro flashes brancos/dourados de impacto (Hit Flashes + Crítico)
     if (hitFlashes.length > 0) {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      const sp = PROJ_SPRITES.hit_flash;
       for (let i = 0; i < hitFlashes.length; i++) {
         const hf = hitFlashes[i];
+        const sp = hf.isCrit ? PROJ_SPRITES.hit_flash_gold : PROJ_SPRITES.hit_flash;
         const prog = clamp(hf.life / hf.maxLife, 0, 1);
         const s = hf.scale * (0.65 + 0.5 * prog);
         ctx.globalAlpha = prog;
@@ -3233,6 +4603,18 @@
       ctx.fillText(ft.text, ft.x, ft.y);
     }
     ctx.globalAlpha = 1;
+
+    // Bullet Time (Pulso Temporal) — leve vinheta/filtro azulado nas bordas da tela
+    if (chronoTimer > 0) {
+      ctx.save();
+      const cAlpha = clamp(chronoTimer / 0.6, 0, 1) * 0.28;
+      const vg = ctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.28, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+      vg.addColorStop(0, "rgba(0, 0, 0, 0)");
+      vg.addColorStop(1, `rgba(44, 220, 255, ${cAlpha})`);
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
 
     // Screen flash
     if (flashAlpha > 0) {
@@ -3326,8 +4708,10 @@
         other.classList.toggle("selected", active);
         other.setAttribute("aria-pressed", active ? "true" : "false");
       });
+      updateShipClassMenuUI();
     });
   });
+  updateShipClassMenuUI();
 
   let startBurstActive = false;
   function handleStartClick() {

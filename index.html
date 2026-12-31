@@ -137,19 +137,34 @@
           <span class="start-hotspot-glow" aria-hidden="true"></span>
         </button>
 
+        <!-- Resumo tático da classe e especial da nave selecionada -->
+        <div id="ship-class-card" class="ship-class-card ship-theme-blue" aria-live="polite">
+          <div class="ship-class-header">
+            <span id="ship-class-title" class="ship-class-title">INTERCEPTADORA TÁTICA</span>
+            <span id="ship-class-traits" class="ship-class-traits">Escudo 2 • Tiros +15% • Mísseis Rápidos</span>
+          </div>
+          <div class="ship-class-special">
+            <span class="special-tag">ESPECIAL</span>
+            <strong id="ship-special-name">⏱ Pulso Temporal (Bullet Time)</strong>
+          </div>
+        </div>
+
         <!-- Seletor discreto da cor da nave no rodapé -->
         <div class="ship-picker menu-ship-picker" role="radiogroup" aria-label="Escolha sua nave">
-          <button class="ship-option selected" type="button" data-ship="blue" aria-pressed="true" title="Nave Azul">
+          <button class="ship-option selected" type="button" data-ship="blue" aria-pressed="true" title="Interceptadora Tática — Pulso Temporal">
             <img src="assets/sprites/player_blue_3.png" alt="Nave Azul" />
             <span>AZUL</span>
+            <small class="ship-mini-role">TÁTICA</small>
           </button>
-          <button class="ship-option" type="button" data-ship="red" aria-pressed="false" title="Nave Vermelha">
+          <button class="ship-option" type="button" data-ship="red" aria-pressed="false" title="Vanguarda de Assalto — Canhão Hiper-Plasma">
             <img src="assets/sprites/player_red_3.png" alt="Nave Vermelha" />
             <span>VERMELHA</span>
+            <small class="ship-mini-role">ASSALTO</small>
           </button>
-          <button class="ship-option" type="button" data-ship="gold" aria-pressed="false" title="Nave Dourada">
+          <button class="ship-option" type="button" data-ship="gold" aria-pressed="false" title="Soberana Tecnológica — Enxame Valquíria">
             <img src="assets/sprites/player_gold_3.png" alt="Nave Dourada" />
             <span>DOURADA</span>
+            <small class="ship-mini-role">TECH / CRIT</small>
           </button>
         </div>
       </div>

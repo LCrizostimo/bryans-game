@@ -889,6 +889,143 @@ class AudioManager {
     sub.start(t0);
     sub.stop(t0 + dur + 0.02);
   }
+
+  chronoEmp() {
+    if (!this._ready()) return;
+    const ctx = this.ctx;
+    const t0 = ctx.currentTime;
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(0.55, t0);
+    bus.gain.exponentialRampToValueAtTime(0.001, t0 + 0.95);
+    bus.connect(this.busIn);
+    if (this.reverbSend) bus.connect(this.reverbSend);
+    if (this.delaySend) bus.connect(this.delaySend);
+
+    // Queda temporal (time dilation sweep)
+    const sweep = ctx.createOscillator();
+    sweep.type = "sine";
+    sweep.frequency.setValueAtTime(920, t0);
+    sweep.frequency.exponentialRampToValueAtTime(78, t0 + 0.75);
+    sweep.connect(bus);
+    sweep.start(t0);
+    sweep.stop(t0 + 0.78);
+
+    // Cristal harmônico ciano
+    [1174.66, 880, 587.33].forEach((freq, idx) => {
+      const st = t0 + idx * 0.06;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(freq, st);
+      g.gain.setValueAtTime(0.28, st);
+      g.gain.exponentialRampToValueAtTime(0.001, st + 0.42);
+      o.connect(g);
+      g.connect(bus);
+      o.start(st);
+      o.stop(st + 0.45);
+    });
+  }
+
+  megaBeam() {
+    if (!this._ready()) return;
+    const ctx = this.ctx;
+    const t0 = ctx.currentTime;
+    const dur = 1.45;
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(0.001, t0);
+    bus.gain.linearRampToValueAtTime(0.56, t0 + 0.12);
+    bus.gain.setValueAtTime(0.48, t0 + 0.95);
+    bus.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    bus.connect(this.busIn);
+    if (this.reverbSend) bus.connect(this.reverbSend);
+
+    const saw = ctx.createOscillator();
+    saw.type = "sawtooth";
+    saw.frequency.setValueAtTime(95, t0);
+    saw.frequency.linearRampToValueAtTime(142, t0 + 0.18);
+    saw.frequency.linearRampToValueAtTime(112, t0 + dur);
+
+    const filt = ctx.createBiquadFilter();
+    filt.type = "lowpass";
+    filt.frequency.setValueAtTime(650, t0);
+    filt.frequency.exponentialRampToValueAtTime(2200, t0 + 0.18);
+    filt.frequency.exponentialRampToValueAtTime(820, t0 + dur);
+
+    saw.connect(filt);
+    filt.connect(bus);
+    saw.start(t0);
+    saw.stop(t0 + dur + 0.02);
+
+    const sub = ctx.createOscillator();
+    sub.type = "sine";
+    sub.frequency.setValueAtTime(58, t0);
+    sub.connect(bus);
+    sub.start(t0);
+    sub.stop(t0 + dur + 0.02);
+  }
+
+  valkyrieSwarm() {
+    if (!this._ready()) return;
+    const ctx = this.ctx;
+    const t0 = ctx.currentTime;
+    const bus = ctx.createGain();
+    bus.gain.value = 0.45;
+    bus.connect(this.busIn);
+    if (this.delaySend) bus.connect(this.delaySend);
+
+    const notes = [587.33, 739.99, 880, 1174.66, 1479.98, 1760];
+    notes.forEach((freq, i) => {
+      const st = t0 + i * 0.045;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, st);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.25, st + 0.16);
+      g.gain.setValueAtTime(0.32, st);
+      g.gain.exponentialRampToValueAtTime(0.001, st + 0.22);
+      osc.connect(g);
+      g.connect(bus);
+      osc.start(st);
+      osc.stop(st + 0.24);
+    });
+  }
+
+  shieldDeflect() {
+    if (!this._ready()) return;
+    const ctx = this.ctx;
+    const t0 = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(1450, t0);
+    osc.frequency.exponentialRampToValueAtTime(620, t0 + 0.07);
+    g.gain.setValueAtTime(0.22, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.075);
+    osc.connect(g);
+    g.connect(this.busIn);
+    osc.start(t0);
+    osc.stop(t0 + 0.08);
+  }
+
+  vortexHum() {
+    if (!this._ready()) return;
+    const ctx = this.ctx;
+    const t0 = ctx.currentTime;
+    const dur = 1.1;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(125, t0);
+    osc.frequency.exponentialRampToValueAtTime(52, t0 + dur);
+    g.gain.setValueAtTime(0.001, t0);
+    g.gain.linearRampToValueAtTime(0.46, t0 + 0.18);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    osc.connect(g);
+    g.connect(this.busIn);
+    if (this.reverbSend) g.connect(this.reverbSend);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  }
 }
 
 window.sfx = new AudioManager();
