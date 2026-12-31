@@ -1039,6 +1039,26 @@ class AudioManager {
     osc.start(t0);
     osc.stop(t0 + dur + 0.02);
   }
+
+  bubblePop() {
+    if (!this._ready()) return;
+    try {
+      const ctx = this.ctx;
+      const t0 = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(340, t0);
+      osc.frequency.exponentialRampToValueAtTime(980, t0 + 0.065);
+      g.gain.setValueAtTime(0.001, t0);
+      g.gain.linearRampToValueAtTime(0.32, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.095);
+      osc.connect(g);
+      g.connect(this.busIn);
+      osc.start(t0);
+      osc.stop(t0 + 0.1);
+    } catch (_) {}
+  }
 }
 
 window.sfx = new AudioManager();

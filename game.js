@@ -4994,6 +4994,68 @@
     qaLogoHotspot.classList.add("hidden");
   }
 
+  // ==================== WELCOME POPUP (APENAS NA ABERTURA INICIAL) ====================
+  const welcomeOverlay = document.getElementById("welcome-overlay");
+  const welcomeCard = document.getElementById("welcome-card");
+  const welcomeCloseBtn = document.getElementById("btn-welcome-close");
+  const welcomePopLayer = document.getElementById("welcome-pop-layer");
+
+  function spawnBubblePopParticles() {
+    if (!welcomePopLayer) return;
+    welcomePopLayer.innerHTML = "";
+    const ring = document.createElement("span");
+    ring.className = "bubble-ring";
+    welcomePopLayer.appendChild(ring);
+
+    const ring2 = document.createElement("span");
+    ring2.className = "bubble-ring";
+    ring2.style.animationDelay = "0.06s";
+    ring2.style.borderColor = "rgba(255, 255, 255, 0.72)";
+    welcomePopLayer.appendChild(ring2);
+
+    const colors = ["#7ef9ff", "#ffffff", "#ffe6a3", "#2cf6ff"];
+    for (let i = 0; i < 16; i++) {
+      const dot = document.createElement("span");
+      dot.className = "bubble-dot";
+      const ang = (Math.PI * 2 * i) / 16 + rand(-0.18, 0.18);
+      const dist = rand(68, 155);
+      const size = rand(5, 11);
+      dot.style.width = `${size}px`;
+      dot.style.height = `${size}px`;
+      dot.style.background = colors[i % colors.length];
+      dot.style.setProperty("--dx", `${Math.cos(ang) * dist}px`);
+      dot.style.setProperty("--dy", `${Math.sin(ang) * dist}px`);
+      dot.style.setProperty("--dur", `${rand(0.32, 0.46)}s`);
+      welcomePopLayer.appendChild(dot);
+    }
+  }
+
+  if (welcomeOverlay && welcomeCard && welcomeCloseBtn) {
+    let welcomeClosing = false;
+    welcomeOverlay.classList.remove("hidden");
+    requestAnimationFrame(() => {
+      welcomeOverlay.classList.add("visible");
+      welcomeCard.classList.add("entering");
+    });
+
+    welcomeCloseBtn.addEventListener("click", () => {
+      if (welcomeClosing) return;
+      welcomeClosing = true;
+      window.sfx.unlock();
+      window.sfx.bubblePop();
+      welcomeCard.classList.remove("entering");
+      welcomeCard.classList.add("popping");
+      welcomeOverlay.classList.add("closing");
+      spawnBubblePopParticles();
+      setTimeout(() => {
+        welcomeOverlay.classList.add("hidden");
+        welcomeOverlay.classList.remove("visible", "closing");
+        welcomeCard.classList.remove("popping");
+        if (welcomePopLayer) welcomePopLayer.innerHTML = "";
+      }, 480);
+    });
+  }
+
   pauseBtn.addEventListener("click", togglePause);
   bombBtn.addEventListener("click", triggerBomb);
   muteBtn.addEventListener("click", () => {

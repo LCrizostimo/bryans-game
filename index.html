@@ -179,6 +179,16 @@
       </div>
     </section>
 
+    <!-- Pop-up de Boas-Vindas (aparece apenas na abertura inicial) -->
+    <div id="welcome-overlay" class="welcome-overlay hidden" role="dialog" aria-modal="true" aria-label="Boas-vindas">
+      <div id="welcome-card" class="welcome-card">
+        <button id="btn-welcome-close" class="welcome-close-btn" type="button" aria-label="Fechar mensagem">✕</button>
+        <div class="welcome-sparkle" aria-hidden="true">✦</div>
+        <p class="welcome-text">Jogo feito pelo papai para o bebê Bryan</p>
+      </div>
+      <div id="welcome-pop-layer" class="welcome-pop-layer" aria-hidden="true"></div>
+    </div>
+
     <!-- Tela de Pausa -->
     <section id="pause-screen" class="overlay-screen hidden">
       <div class="menu-card compact">

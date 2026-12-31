@@ -758,6 +758,196 @@ html, body {
   font-size: 12.5px;
 }
 
+/* ==================== WELCOME POPUP (JELLY + BUBBLE POP) ==================== */
+.welcome-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 3, 14, 0.64);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.35s ease-out;
+}
+
+.welcome-overlay.visible {
+  opacity: 1;
+}
+
+.welcome-overlay.closing {
+  background: rgba(5, 3, 14, 0);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  transition: opacity 0.46s ease-out, background 0.25s ease-out;
+  pointer-events: none;
+}
+
+.welcome-card {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  padding: 36px 26px 28px;
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 0%, rgba(44, 246, 255, 0.14), rgba(13, 10, 32, 0.94) 68%);
+  border: 1.5px solid rgba(44, 246, 255, 0.55);
+  box-shadow: 0 0 36px rgba(44, 246, 255, 0.26), inset 0 0 22px rgba(255, 190, 59, 0.08);
+  text-align: center;
+  transform: scale(0.35);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.welcome-card.entering {
+  animation: welcomeJellyIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes welcomeJellyIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.35, 0.35);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1, 1);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.08, 0.92);
+  }
+  74% {
+    opacity: 1;
+    transform: scale(0.95, 1.05);
+  }
+  88% {
+    opacity: 1;
+    transform: scale(1.02, 0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1, 1);
+  }
+}
+
+.welcome-card.popping {
+  animation: welcomeBubblePop 0.18s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes welcomeBubblePop {
+  0% {
+    opacity: 1;
+    transform: scale(1, 1);
+  }
+  45% {
+    opacity: 0.92;
+    transform: scale(1.16, 1.16);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25, 1.25);
+  }
+}
+
+.welcome-close-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(44, 246, 255, 0.55);
+  background: rgba(18, 14, 42, 0.88);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.welcome-close-btn:active {
+  transform: scale(0.9);
+  background: rgba(44, 246, 255, 0.25);
+}
+
+.welcome-sparkle {
+  font-size: 26px;
+  line-height: 1;
+  color: var(--amber);
+  text-shadow: 0 0 14px rgba(255, 190, 59, 0.85);
+  margin-bottom: 10px;
+}
+
+.welcome-text {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.38;
+  letter-spacing: 0.02em;
+  background: linear-gradient(135deg, #ffffff 0%, #ffe6a3 55%, #7ef9ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.welcome-pop-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bubble-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(126, 249, 255, 0.85);
+  transform: translate(-50%, -50%) scale(0.35);
+  opacity: 0.95;
+  animation: bubbleRingOut 0.45s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes bubbleRingOut {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.15);
+    opacity: 0;
+  }
+}
+
+.bubble-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  will-change: transform, opacity;
+  animation: bubbleDotFly var(--dur, 0.45s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes bubbleDotFly {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2);
+    opacity: 0;
+  }
+}
+
 /* Resumo tático da classe e especial da nave no menu */
 .ship-class-card {
   position: absolute;

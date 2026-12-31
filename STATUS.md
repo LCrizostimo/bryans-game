@@ -101,3 +101,5 @@ Bryan's Game/
   - Ativação secreta na tela inicial: **5 toques rápidos** (em até 2,5s) no logotipo `BRYAN'S GAME` (mobile), tecla **`F9`** (PC) ou URL com `?debug=1`.
   - Recursos: atalho 1-toque `Boss 3 → Final (1/4 HP)`, Warp para `Fase 1–5` / `Boss 1–5` / `Tela Final` mantendo a progressão normal da campanha, multiplicador de HP (`100%`, `25%`, `10%`), nível inicial da arma (`Lv.1–Lv.5`), `God Mode`, `Especiais Infinitos` e etiqueta discreta no HUD.
   - Isolamento: clicar no botão normal `START` reseta todas as flags de QA para o padrão.
+- **Pop-up de Boas-Vindas (Abertura Inicial):**
+  - Exibe `"Jogo feito pelo papai para o bebê Bryan"` apenas ao abrir/recarregar o jogo, com entrada em efeito geleia (`0.65s`) e fechamento em bolha estourando com partículas ciano/brancas + som `bubblePop()` no botão `X`.
