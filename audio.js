@@ -1118,7 +1118,7 @@ class AudioManager {
           const a = Math.abs(ch[i]);
           if (a > peak) peak = a;
         }
-        const normGain = Math.min(2.6, 0.92 / peak);
+        const normGain = Math.min(3.5, 1.55 / peak);
 
         const src = ctx.createBufferSource();
         src.buffer = audioBuf;
@@ -1132,18 +1132,27 @@ class AudioManager {
         eq.type = "peaking";
         eq.frequency.value = 2600;
         eq.Q.value = 1.1;
-        eq.gain.value = 3.5;
+        eq.gain.value = 4.0;
 
         const gain = ctx.createGain();
         gain.gain.value = normGain;
 
+        // Compressor dedicado direto na saída (não reduzido pelo sfxMasterVol 0.52)
+        const voiceComp = ctx.createDynamicsCompressor();
+        voiceComp.threshold.value = -10;
+        voiceComp.knee.value = 6;
+        voiceComp.ratio.value = 4;
+        voiceComp.attack.value = 0.002;
+        voiceComp.release.value = 0.1;
+
         src.connect(hp);
         hp.connect(eq);
         eq.connect(gain);
-        gain.connect(this.busIn);
+        gain.connect(voiceComp);
+        voiceComp.connect(ctx.destination);
         if (this.reverbSend) {
           const rv = ctx.createGain();
-          rv.gain.value = 0.14;
+          rv.gain.value = 0.16;
           gain.connect(rv);
           rv.connect(this.reverbSend);
         }
