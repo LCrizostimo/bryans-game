@@ -4798,18 +4798,17 @@
     if (startBurstActive || state !== "menu") return;
     startBurstActive = true;
     window.sfx.unlock();
-    window.sfx.powerup();
-    window.sfx.bomb();
+    stopAllMusic();
     triggerStartButtonBurst();
 
-    // Aguarda os fogos/faíscas brilharem antes do fade para a Fase 1
-    setTimeout(() => {
+    // Toca o áudio "Bebê Bryan" (sem silêncio inicial e aprimorado) e só inicia a Fase 1 após terminar
+    window.sfx.playStartVoice("assets/sfx/bebe-bryan.ogg", () => {
       menuScreen.classList.add("launching");
-    }, 340);
-    setTimeout(() => {
-      startBurstActive = false;
-      startNewGame();
-    }, 640);
+      setTimeout(() => {
+        startBurstActive = false;
+        startNewGame();
+      }, 300);
+    });
   }
 
   document.getElementById("btn-play").addEventListener("click", handleStartClick);

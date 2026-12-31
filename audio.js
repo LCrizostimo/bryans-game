@@ -65,6 +65,7 @@ class AudioManager {
     if (!this._probedSamples) {
       this._probedSamples = true;
       this._probeOptionalMp3s();
+      this._preloadStartVoice();
     }
   }
 
@@ -1058,6 +1059,129 @@ class AudioManager {
       osc.start(t0);
       osc.stop(t0 + 0.1);
     } catch (_) {}
+  }
+
+  _preloadStartVoice(url = "assets/sfx/bebe-bryan.ogg") {
+    if (this._startVoiceBuf || this._startVoiceLoading || !this.ctx) return;
+    this._startVoiceLoading = true;
+    fetch(url)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+      .then((buf) => this.ctx.decodeAudioData(buf))
+      .then((decoded) => {
+        this._startVoiceBuf = decoded;
+        this._startVoiceLoading = false;
+      })
+      .catch(() => {
+        this._startVoiceLoading = false;
+      });
+  }
+
+  playStartVoice(url = "assets/sfx/bebe-bryan.ogg", onDone) {
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      if (typeof onDone === "function") onDone();
+    };
+
+    if (this.muted || !this._ready()) {
+      setTimeout(finish, 600);
+      return;
+    }
+
+    const playDecoded = (audioBuf) => {
+      try {
+        const ctx = this.ctx;
+        const ch = audioBuf.getChannelData(0);
+        const sr = audioBuf.sampleRate;
+        const threshold = 0.015;
+
+        // Corta silêncio inicial e final automaticamente
+        let startIdx = 0;
+        for (let i = 0; i < ch.length; i++) {
+          if (Math.abs(ch[i]) > threshold) {
+            startIdx = Math.max(0, i - Math.floor(sr * 0.008));
+            break;
+          }
+        }
+        let endIdx = ch.length - 1;
+        for (let i = ch.length - 1; i > startIdx; i--) {
+          if (Math.abs(ch[i]) > threshold * 0.8) {
+            endIdx = Math.min(ch.length - 1, i + Math.floor(sr * 0.04));
+            break;
+          }
+        }
+
+        // Normaliza o pico da voz no trecho útil
+        let peak = 0.01;
+        for (let i = startIdx; i <= endIdx; i++) {
+          const a = Math.abs(ch[i]);
+          if (a > peak) peak = a;
+        }
+        const normGain = Math.min(2.6, 0.92 / peak);
+
+        const src = ctx.createBufferSource();
+        src.buffer = audioBuf;
+
+        // Cadeia de aprimoramento de qualidade vocal (limpeza de graves + presença)
+        const hp = ctx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.value = 95;
+
+        const eq = ctx.createBiquadFilter();
+        eq.type = "peaking";
+        eq.frequency.value = 2600;
+        eq.Q.value = 1.1;
+        eq.gain.value = 3.5;
+
+        const gain = ctx.createGain();
+        gain.gain.value = normGain;
+
+        src.connect(hp);
+        hp.connect(eq);
+        eq.connect(gain);
+        gain.connect(this.busIn);
+        if (this.reverbSend) {
+          const rv = ctx.createGain();
+          rv.gain.value = 0.14;
+          gain.connect(rv);
+          rv.connect(this.reverbSend);
+        }
+
+        const offset = startIdx / sr;
+        const duration = Math.max(0.15, (endIdx - startIdx) / sr);
+        src.onended = finish;
+        src.start(ctx.currentTime, offset, duration);
+        setTimeout(finish, Math.ceil((duration + 0.18) * 1000));
+      } catch (_) {
+        setTimeout(finish, 500);
+      }
+    };
+
+    if (this._startVoiceBuf) {
+      playDecoded(this._startVoiceBuf);
+      return;
+    }
+
+    fetch(url)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+      .then((buf) => this.ctx.decodeAudioData(buf))
+      .then((decoded) => {
+        this._startVoiceBuf = decoded;
+        playDecoded(decoded);
+      })
+      .catch(() => {
+        // Fallback em HTMLAudioElement se fetch/decode falhar
+        try {
+          const el = new Audio(url);
+          el.onended = finish;
+          el.onerror = finish;
+          el.play().catch(finish);
+          setTimeout(finish, 3000);
+        } catch (_) {
+          finish();
+        }
+      });
   }
 }
 
