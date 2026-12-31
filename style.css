@@ -173,6 +173,29 @@ html, body {
   animation: pulseFast 0.45s ease-in-out infinite alternate;
 }
 
+.ammo-bar-wrap {
+  margin: 4px auto 0;
+  width: 78px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(6, 4, 15, 0.78);
+  border: 1px solid rgba(255, 190, 59, 0.45);
+  overflow: hidden;
+}
+
+.ammo-bar-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff7b29, #ffbe3b, #2cf6ff);
+  transition: width 0.1s linear;
+}
+
+.ammo-bar-fill.low {
+  background: linear-gradient(90deg, #ff1e42, #ff7b29);
+  animation: pulseFast 0.3s ease-in-out infinite alternate;
+}
+
 .hud-actions {
   display: flex;
   gap: 6px;

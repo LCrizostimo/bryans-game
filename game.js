@@ -19,6 +19,8 @@
   const hudScoreEl = document.getElementById("hud-score");
   const hudWeaponLvEl = document.getElementById("hud-weapon-level");
   const hudOverdriveEl = document.getElementById("hud-overdrive-badge");
+  const hudAmmoWrap = document.getElementById("hud-ammo-wrap");
+  const hudAmmoFill = document.getElementById("hud-ammo-fill");
   const waveProgressFill = document.getElementById("wave-progress-fill");
 
   const bossHudEl = document.getElementById("boss-hud");
@@ -1128,8 +1130,21 @@
     }
   }
 
+  // Duração de munição (em segundos) antes da arma regredir 1 nível (Lv.1 é infinito)
+  const WEAPON_AMMO_TIME = { 2: 16, 3: 15, 4: 14, 5: 12 };
+
+  // Vibração tátil no celular (Android/mobile browsers com suporte à Vibration API)
+  function vibrate(pattern) {
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        navigator.vibrate(pattern);
+      }
+    } catch (_) {}
+  }
+
   function createPlayer(weaponLv = 1) {
     const cls = getShipClass();
+    const ammoMax = WEAPON_AMMO_TIME[weaponLv] || 0;
     return {
       shipKey: cls.key,
       x: W * 0.5,
@@ -1142,6 +1157,8 @@
       shield: cls.startShield,
       maxShield: 3,
       weaponLv: weaponLv,
+      weaponAmmo: ammoMax,
+      weaponAmmoMax: ammoMax,
       bombs: 2,
       fireCd: 0,
       missileCd: 0,
@@ -1198,6 +1215,16 @@
     hudScoreEl.textContent = score.toLocaleString("pt-BR");
     hudWeaponLvEl.textContent = `ARMA LV.${player.weaponLv}`;
     hudOverdriveEl.classList.toggle("hidden", player.overdrive <= 0);
+    if (hudAmmoWrap && hudAmmoFill) {
+      if (player.weaponLv > 1 && player.weaponAmmoMax > 0) {
+        const ratio = clamp(player.weaponAmmo / player.weaponAmmoMax, 0, 1);
+        hudAmmoWrap.classList.remove("hidden");
+        hudAmmoFill.style.width = `${ratio * 100}%`;
+        hudAmmoFill.classList.toggle("low", ratio < 0.28);
+      } else {
+        hudAmmoWrap.classList.add("hidden");
+      }
+    }
     hudBombsEl.textContent = qaState.infiniteSpecials ? "∞" : `${player.bombs}`;
     bombBtn.classList.toggle("empty", !qaState.infiniteSpecials && player.bombs <= 0);
     updateQaHudBadge();
@@ -1524,16 +1551,18 @@
 
   // ==================== POWER-UPS ====================
   function maybeDropPowerup(x, y, force = false, guaranteedType = null) {
-    if (!force && Math.random() > 0.24) return;
+    // Chance aumentada (40%) para equilibrar com o consumo de munição da arma
+    if (!force && Math.random() > 0.40) return;
 
     let type = guaranteedType;
     if (!type) {
       const r = Math.random();
-      if (player.hp < 50 && r < 0.28) type = "heal";
-      else if (player.shield === 0 && r < 0.42) type = "shield";
-      else if (player.weaponLv < 5 && r < 0.52) type = "weapon";
-      else if (r < 0.72) type = "overdrive";
-      else if (r < 0.88) type = "shield";
+      const lowAmmo = player.weaponLv > 1 && player.weaponAmmoMax > 0 && (player.weaponAmmo / player.weaponAmmoMax) < 0.55;
+      if (player.hp < 50 && r < 0.22) type = "heal";
+      else if (player.shield === 0 && r < 0.34) type = "shield";
+      else if ((player.weaponLv < 5 || lowAmmo) && r < 0.68) type = "weapon";
+      else if (r < 0.80) type = "overdrive";
+      else if (r < 0.90) type = "shield";
       else type = "bomb";
     }
 
@@ -1560,15 +1589,28 @@
 
   function applyPowerup(p) {
     window.sfx.powerup();
+    // Vibração tátil ao coletar poder ou especial no mobile
+    if (p.type === "bomb" || p.type === "overdrive") {
+      vibrate([40, 25, 75]);
+    } else {
+      vibrate([35, 20, 45]);
+    }
     burstParticles(p.x, p.y, p.color, 14, 140, 3);
     if (p.type === "weapon") {
       if (player.weaponLv < 5) {
         player.weaponLv++;
+        const maxAmmo = WEAPON_AMMO_TIME[player.weaponLv] || 14;
+        player.weaponAmmoMax = maxAmmo;
+        player.weaponAmmo = maxAmmo;
         addFloatText(player.x, player.y - 26, `ARMA LV.${player.weaponLv}!`, "#2cf6ff");
       } else {
+        // No nível máximo: recarrega 100% da munição + bônus
+        const maxAmmo = WEAPON_AMMO_TIME[5] || 12;
+        player.weaponAmmoMax = maxAmmo;
+        player.weaponAmmo = maxAmmo;
         score += 500;
-        player.overdrive = Math.max(player.overdrive, 5);
-        addFloatText(player.x, player.y - 26, "MAX +500!", "#ffbe3b");
+        player.overdrive = Math.max(player.overdrive, 4);
+        addFloatText(player.x, player.y - 26, "MUNIÇÃO MAX +500!", "#ffbe3b");
       }
     } else if (p.type === "shield") {
       if (player.shield < player.maxShield) {
@@ -1808,6 +1850,7 @@
   function triggerBomb() {
     if (state !== "playing" || !player || (!qaState.infiniteSpecials && player.bombs <= 0) || isStageTransitioning()) return;
     if (!qaState.infiniteSpecials) player.bombs--;
+    vibrate([70, 30, 110]);
     const cls = getShipClass();
 
     if (cls.specialKey === "chrono_emp") {
@@ -1933,6 +1976,7 @@
       shake = 10;
       flashColor = "#6c8cff";
       flashAlpha = 0.38;
+      vibrate([45, 25, 55]);
       window.sfx.playerHit(true);
       burstParticles(player.x, player.y, "#6c8cff", 22, 180, 3.5);
       addFloatText(player.x, player.y - 26, "ESCUDO!", "#6c8cff");
@@ -1945,6 +1989,7 @@
     shake = 14;
     flashColor = "#ff3f6c";
     flashAlpha = 0.48;
+    vibrate(player.hp <= 0 ? [150, 50, 220] : [95, 40, 125]);
     window.sfx.playerHit(false);
     burstParticles(player.x, player.y, "#ff3f6c", 20, 170, 3.5);
 
@@ -2148,13 +2193,22 @@
     const vxBoss = (boss.x - boss.prevX) / Math.max(0.001, dt);
     boss.tilt += (clamp(vxBoss * 0.00075, -0.11, 0.11) - boss.tilt) * (1 - Math.exp(-7.0 * dt));
 
-    // Periodic power-up drops during boss fights
+    // Periodic power-up drops during boss fights (mais frequentes para sustentar a munição da arma)
     bossDropTimer -= dt;
     if (bossDropTimer <= 0) {
-      bossDropTimer = rand(6.2, 8.8);
+      bossDropTimer = rand(4.2, 6.2);
       const dropX = rand(48, W - 48);
       const pick = Math.random();
-      const gType = player.hp < 55 ? "heal" : player.shield === 0 ? "shield" : pick < 0.35 ? "weapon" : pick < 0.68 ? "overdrive" : "shield";
+      const lowAmmo = player.weaponLv > 1 && player.weaponAmmoMax > 0 && (player.weaponAmmo / player.weaponAmmoMax) < 0.6;
+      const gType = player.hp < 55
+        ? "heal"
+        : player.shield === 0 && pick < 0.4
+          ? "shield"
+          : (player.weaponLv < 5 || lowAmmo) && pick < 0.65
+            ? "weapon"
+            : pick < 0.82
+              ? "overdrive"
+              : "shield";
       maybeDropPowerup(dropX, 42, true, gType);
     }
 
@@ -2680,6 +2734,19 @@
     if (player.overdrive > 0) {
       player.overdrive -= dt;
       if (player.overdrive < 0) player.overdrive = 0;
+    }
+
+    // Consumo progressivo de munição da arma (regride nível a nível até Lv.1 se não coletar novos poderes)
+    if (player.weaponLv > 1 && !isStageTransitioning()) {
+      player.weaponAmmo -= dt;
+      if (player.weaponAmmo <= 0) {
+        player.weaponLv = Math.max(1, player.weaponLv - 1);
+        const nextMax = WEAPON_AMMO_TIME[player.weaponLv] || 0;
+        player.weaponAmmoMax = nextMax;
+        player.weaponAmmo = nextMax;
+        vibrate([25]);
+        addFloatText(player.x, player.y - 26, `MUNIÇÃO! ARMA LV.${player.weaponLv}`, "#ffbe3b");
+      }
     }
 
     // Smooth horizontal velocity tracking for Fighter predictive AI
