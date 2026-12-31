@@ -2543,6 +2543,7 @@
     // Attempt autoplay of final audio (may work since user interacted recently)
     if (REWARD.audioPath) {
       finalAudioEl.currentTime = 0;
+      finalAudioEl.volume = 1.0;
       finalAudioEl.play().then(() => {
         audioBtnIcon.textContent = "⏸";
         audioBtnLabel.textContent = "Pausar áudio";
@@ -5182,7 +5183,10 @@
     let factor = 1.0;
 
     if (activeTrackKey === "endgame") {
-      el.volume = clamp(activeTrackBaseVol, 0, 1);
+      // Ducking automático: abaixa a música de fundo enquanto a mensagem de áudio final toca
+      const voicePlaying = finalAudioEl && !finalAudioEl.paused && !finalAudioEl.ended;
+      const targetVol = voicePlaying ? activeTrackBaseVol * 0.34 : activeTrackBaseVol;
+      el.volume = clamp(el.volume + (targetVol - el.volume) * 0.08, 0, 1);
       return;
     }
 

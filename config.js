@@ -23,8 +23,8 @@ window.GAME_CONFIG = {
       "Para mudar este texto, é só editar o arquivo config.js!",
     signature: "— Com carinho, seu nome aqui",
 
-    // Caminho da sua foto (coloque o arquivo dentro da pasta assets/)
-    photoPath: "assets/final-foto.jpg",
+    // Caminho da sua foto (coloque o arquivo dentro da pasta foto/ ou assets/)
+    photoPath: "foto/Gemini_Generated_Image_96cefc7c6b245554.jpeg",
     photoAlt: "Foto especial de vitória",
 
     // Caminho do seu áudio (coloque o arquivo dentro da pasta assets/)
