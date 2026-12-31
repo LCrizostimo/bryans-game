@@ -47,6 +47,8 @@
             ⏸
           </button>
         </div>
+        <!-- Botão de QA Badge discreto no HUD -->
+        <div id="hud-qa-badge" class="hud-qa-badge hidden">QA</div>
       </div>
 
       <!-- Barra de progresso da fase -->
@@ -133,6 +135,9 @@
 
         <!-- Canvas de partículas dos propulsores e LEDs das asas -->
         <canvas id="menu-fx-canvas" class="menu-fx-canvas" aria-hidden="true"></canvas>
+
+        <!-- Área secreta sobre o logotipo BRYAN'S GAME (5 toques rápidos para abrir QA) -->
+        <button id="qa-logo-hotspot" class="qa-logo-hotspot" type="button" aria-hidden="true" tabindex="-1"></button>
 
         <!-- Área clicável/tocável invisível exatamente sobre o botão START -->
         <button id="btn-play" class="start-hotspot" type="button" aria-label="Iniciar jogo">
@@ -246,6 +251,75 @@
         </div>
 
         <button id="btn-play-again" class="primary-btn" type="button">JOGAR NOVAMENTE</button>
+      </div>
+    </section>
+
+    <!-- Painel Oculto de QA / Debug -->
+    <section id="qa-modal" class="overlay-screen qa-overlay hidden" role="dialog" aria-modal="true" aria-label="Painel de QA">
+      <div class="menu-card qa-card">
+        <div class="qa-header">
+          <div>
+            <div class="eyebrow">MODO DESENVOLVEDOR</div>
+            <h2 class="qa-title">PAINEL DE QA</h2>
+          </div>
+          <button id="btn-qa-close" class="icon-btn qa-close-btn" type="button" aria-label="Fechar Painel QA">✕</button>
+        </div>
+
+        <button id="btn-qa-quick" class="qa-quick-btn" type="button">
+          🚀 Teste Rápido: Boss 3 → Final (1/4 HP)
+        </button>
+
+        <div class="qa-section">
+          <div class="qa-label">PONTO DE INÍCIO (WARP)</div>
+          <div id="qa-warp-grid" class="qa-grid qa-grid-warp">
+            <button class="qa-chip" type="button" data-warp="stage_0">Fase 1</button>
+            <button class="qa-chip" type="button" data-warp="stage_1">Fase 2</button>
+            <button class="qa-chip" type="button" data-warp="stage_2">Fase 3</button>
+            <button class="qa-chip" type="button" data-warp="stage_3">Fase 4</button>
+            <button class="qa-chip" type="button" data-warp="stage_4">Fase 5</button>
+            <button class="qa-chip" type="button" data-warp="boss_0">Boss 1</button>
+            <button class="qa-chip" type="button" data-warp="boss_1">Boss 2</button>
+            <button class="qa-chip selected" type="button" data-warp="boss_2">Boss 3</button>
+            <button class="qa-chip" type="button" data-warp="boss_3">Boss 4</button>
+            <button class="qa-chip" type="button" data-warp="boss_4">Boss 5</button>
+            <button class="qa-chip qa-chip-wide" type="button" data-warp="victory">Tela Final</button>
+          </div>
+        </div>
+
+        <div class="qa-section">
+          <div class="qa-label">VIDA DOS INIMIGOS / BOSSES</div>
+          <div id="qa-hp-grid" class="qa-grid qa-grid-3">
+            <button class="qa-chip" type="button" data-hp="1">100% Normal</button>
+            <button class="qa-chip selected" type="button" data-hp="0.25">25% (1/4)</button>
+            <button class="qa-chip" type="button" data-hp="0.1">10% Rápido</button>
+          </div>
+        </div>
+
+        <div class="qa-section">
+          <div class="qa-label">NÍVEL INICIAL DA ARMA</div>
+          <div id="qa-weapon-grid" class="qa-grid qa-grid-5">
+            <button class="qa-chip" type="button" data-lv="1">Lv.1</button>
+            <button class="qa-chip" type="button" data-lv="2">Lv.2</button>
+            <button class="qa-chip selected" type="button" data-lv="3">Lv.3</button>
+            <button class="qa-chip" type="button" data-lv="4">Lv.4</button>
+            <button class="qa-chip" type="button" data-lv="5">Lv.5</button>
+          </div>
+        </div>
+
+        <div class="qa-toggles">
+          <label class="qa-toggle">
+            <input id="qa-god-mode" type="checkbox" />
+            <span>God Mode (Invencível)</span>
+          </label>
+          <label class="qa-toggle">
+            <input id="qa-inf-specials" type="checkbox" />
+            <span>Especiais Infinitos</span>
+          </label>
+        </div>
+
+        <button id="btn-qa-launch" class="primary-btn qa-launch-btn" type="button">
+          INICIAR COM ESSAS OPÇÕES
+        </button>
       </div>
     </section>
   </div>

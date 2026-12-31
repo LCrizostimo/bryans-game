@@ -1,6 +1,8 @@
 (() => {
   "use strict";
 
+  const ENABLE_DEBUG_MENU = true;
+
   const CFG = window.GAME_CONFIG || {};
   const REWARD = CFG.finalReward || {};
 
@@ -35,6 +37,7 @@
   const bannerKicker = document.getElementById("banner-kicker");
   const bannerTitle = document.getElementById("banner-title");
   const bannerSub = document.getElementById("banner-sub");
+  const hudQaBadgeEl = document.getElementById("hud-qa-badge");
 
   const menuScreen = document.getElementById("menu-screen");
   const pauseScreen = document.getElementById("pause-screen");
@@ -1018,6 +1021,36 @@
     if (specEl) specEl.textContent = cls.specialName;
   }
 
+  // ==================== QA / DEBUG STATE ====================
+  const qaState = {
+    active: false,
+    enemyHpScale: 1,
+    godMode: false,
+    infiniteSpecials: false,
+  };
+
+  function resetQaState() {
+    qaState.active = false;
+    qaState.enemyHpScale = 1;
+    qaState.godMode = false;
+    qaState.infiniteSpecials = false;
+    if (hudQaBadgeEl) hudQaBadgeEl.classList.add("hidden");
+  }
+
+  function updateQaHudBadge() {
+    if (!hudQaBadgeEl) return;
+    if (!qaState.active) {
+      hudQaBadgeEl.classList.add("hidden");
+      return;
+    }
+    const parts = ["QA"];
+    if (qaState.enemyHpScale < 1) parts.push(`${Math.round(qaState.enemyHpScale * 100)}% HP`);
+    if (qaState.godMode) parts.push("GOD");
+    if (qaState.infiniteSpecials) parts.push("∞ ESP");
+    hudQaBadgeEl.textContent = parts.join(" • ");
+    hudQaBadgeEl.classList.remove("hidden");
+  }
+
   // ==================== GAME STATE ====================
   let state = "menu"; // menu | playing | paused | gameover | victory
   let stageIdx = 0;
@@ -1165,8 +1198,9 @@
     hudScoreEl.textContent = score.toLocaleString("pt-BR");
     hudWeaponLvEl.textContent = `ARMA LV.${player.weaponLv}`;
     hudOverdriveEl.classList.toggle("hidden", player.overdrive <= 0);
-    hudBombsEl.textContent = `${player.bombs}`;
-    bombBtn.classList.toggle("empty", player.bombs <= 0);
+    hudBombsEl.textContent = qaState.infiniteSpecials ? "∞" : `${player.bombs}`;
+    bombBtn.classList.toggle("empty", !qaState.infiniteSpecials && player.bombs <= 0);
+    updateQaHudBadge();
     const cls = getShipClass();
     bombBtn.classList.remove("special-blue", "special-red", "special-gold");
     bombBtn.classList.add(`special-${cls.key}`);
@@ -1194,6 +1228,7 @@
 
   // ==================== STAGE FLOW ====================
   function startNewGame() {
+    resetQaState();
     window.sfx.unlock();
     stopAllMusic();
     stageIdx = 0;
@@ -1402,39 +1437,49 @@
       frontShieldTimer: 0,
     };
 
+    const hpScale = qaState.active ? qaState.enemyHpScale : 1;
+    const scaleHp = (val) => Math.max(1, Math.round(val * def.mult * hpScale));
+
     if (def.enemy === "drone") {
       const spriteSet = useCyber ? "cyber" : "classic";
       const spriteIdx = useCyber ? (Math.random() < 0.5 ? 1 : 0) : 1;
-      enemies.push({ ...base, spriteSet, spriteIdx, spin: useCyber && spriteIdx === 1 ? 2.6 : 0, spriteSize: useCyber ? 46 : 40, r: 17, hp: Math.round(240 * def.mult), maxHp: Math.round(240 * def.mult), speed: 84, color: "#2cf6ff", score: 180, fireCd: rand(1.1, 2.2) });
+      const hp = scaleHp(240);
+      enemies.push({ ...base, spriteSet, spriteIdx, spin: useCyber && spriteIdx === 1 ? 2.6 : 0, spriteSize: useCyber ? 46 : 40, r: 17, hp, maxHp: hp, speed: 84, color: "#2cf6ff", score: 180, fireCd: rand(1.1, 2.2) });
     } else if (def.enemy === "fighter") {
       const spriteSet = useCyber ? "cyber" : "classic";
       const spriteIdx = useCyber ? 0 : 0;
-      enemies.push({ ...base, spriteSet, spriteIdx, spin: 0, spriteSize: useCyber ? 56 : 52, r: 18, hp: Math.round(380 * def.mult), maxHp: Math.round(380 * def.mult), speed: 105, color: "#c678ff", score: 260, fireCd: rand(0.9, 1.8) });
+      const hp = scaleHp(380);
+      enemies.push({ ...base, spriteSet, spriteIdx, spin: 0, spriteSize: useCyber ? 56 : 52, r: 18, hp, maxHp: hp, speed: 105, color: "#c678ff", score: 260, fireCd: rand(0.9, 1.8) });
     } else if (def.enemy === "shooter") {
       const spriteSet = useCyber ? "cyber" : "classic";
       const spriteIdx = useCyber ? 2 : 3;
-      enemies.push({ ...base, spriteSet, spriteIdx, spin: 0, spriteSize: useCyber ? 66 : 58, r: 21, hp: Math.round(650 * def.mult), maxHp: Math.round(650 * def.mult), speed: 66, stopY: rand(95, 225), color: "#ff2ea6", score: 420, fireCd: rand(0.7, 1.3) });
+      const hp = scaleHp(650);
+      enemies.push({ ...base, spriteSet, spriteIdx, spin: 0, spriteSize: useCyber ? 66 : 58, r: 21, hp, maxHp: hp, speed: 66, stopY: rand(95, 225), color: "#ff2ea6", score: 420, fireCd: rand(0.7, 1.3) });
     } else if (def.enemy === "kamikaze") {
       const spriteSet = useCyber ? "cyber" : "classic";
       const spriteIdx = useCyber ? 3 : 2;
-      enemies.push({ ...base, spriteSet, spriteIdx, spin: useCyber ? 3.8 : 0, spriteSize: useCyber ? 50 : 46, r: 17, hp: Math.round(290 * def.mult), maxHp: Math.round(290 * def.mult), speed: 175, color: "#ffbe3b", score: 310, fireCd: 99 });
+      const hp = scaleHp(290);
+      enemies.push({ ...base, spriteSet, spriteIdx, spin: useCyber ? 3.8 : 0, spriteSize: useCyber ? 50 : 46, r: 17, hp, maxHp: hp, speed: 175, color: "#ffbe3b", score: 310, fireCd: 99 });
     } else if (def.enemy === "tank") {
       const spriteSet = useCyber ? "cyber" : "classic";
       const tankVariant = useCyber ? 4 : (Math.random() < 0.5 ? 4 : 5);
-      enemies.push({ ...base, spriteSet, spriteIdx: tankVariant, spin: 0, spriteSize: useCyber ? 78 : (tankVariant === 4 ? 70 : 62), r: 27, hp: Math.round(1350 * def.mult), maxHp: Math.round(1350 * def.mult), speed: 44, stopY: rand(92, 180), color: "#ff3f6c", score: 720, fireCd: rand(0.8, 1.4) });
+      const hp = scaleHp(1350);
+      enemies.push({ ...base, spriteSet, spriteIdx: tankVariant, spin: 0, spriteSize: useCyber ? 78 : (tankVariant === 4 ? 70 : 62), r: 27, hp, maxHp: hp, speed: 44, stopY: rand(92, 180), color: "#ff3f6c", score: 720, fireCd: rand(0.8, 1.4) });
     }
   }
 
   function spawnBoss() {
     const b = STAGES[stageIdx].boss;
+    const hpScale = qaState.active ? qaState.enemyHpScale : 1;
+    const scaledBossHp = Math.max(1, Math.round(b.hp * hpScale));
     boss = {
       name: b.name,
       spriteIdx: b.spriteIdx || 1,
       iconIdx: b.iconIdx || 1,
       filter: b.filter || "",
       spriteSize: b.spriteSize || 160,
-      hp: b.hp,
-      maxHp: b.hp,
+      hp: scaledBossHp,
+      maxHp: scaledBossHp,
       color: b.color,
       accent: b.accent,
       style: b.style,
@@ -1761,8 +1806,8 @@
   }
 
   function triggerBomb() {
-    if (state !== "playing" || !player || player.bombs <= 0 || isStageTransitioning()) return;
-    player.bombs--;
+    if (state !== "playing" || !player || (!qaState.infiniteSpecials && player.bombs <= 0) || isStageTransitioning()) return;
+    if (!qaState.infiniteSpecials) player.bombs--;
     const cls = getShipClass();
 
     if (cls.specialKey === "chrono_emp") {
@@ -1880,7 +1925,7 @@
   }
 
   function damagePlayer(amount) {
-    if (!player || player.invuln > 0 || state !== "playing") return;
+    if (!player || player.invuln > 0 || state !== "playing" || qaState.godMode) return;
 
     if (player.shield > 0) {
       player.shield--;
@@ -4705,6 +4750,10 @@
 
   window.addEventListener("keydown", (ev) => {
     keys[ev.code] = true;
+    if (ENABLE_DEBUG_MENU && ev.code === "F9" && state === "menu") {
+      ev.preventDefault();
+      toggleQaModal();
+    }
     if (ev.code === "Space" && state === "playing") {
       ev.preventDefault();
       triggerBomb();
@@ -4779,6 +4828,148 @@
   document.getElementById("btn-retry-stage").addEventListener("click", retryCurrentStage);
   document.getElementById("btn-restart-all").addEventListener("click", startNewGame);
   document.getElementById("btn-play-again").addEventListener("click", startNewGame);
+
+  // ==================== HIDDEN QA / DEBUG MENU CONTROLLER ====================
+  const qaModal = document.getElementById("qa-modal");
+  const qaLogoHotspot = document.getElementById("qa-logo-hotspot");
+  let qaSelectedWarp = "boss_2";
+  let qaSelectedHp = 0.25;
+  let qaSelectedWeapon = 3;
+
+  function toggleQaModal(forceOpen) {
+    if (!ENABLE_DEBUG_MENU || !qaModal) return;
+    const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : qaModal.classList.contains("hidden");
+    qaModal.classList.toggle("hidden", !shouldOpen);
+  }
+
+  function startFromQa({ warpTarget, enemyHpScale, weaponLv, godMode, infiniteSpecials }) {
+    if (!ENABLE_DEBUG_MENU) return;
+    window.sfx.unlock();
+    stopAllMusic();
+    stopFinalAudio();
+
+    qaState.active = true;
+    qaState.enemyHpScale = enemyHpScale;
+    qaState.godMode = Boolean(godMode);
+    qaState.infiniteSpecials = Boolean(infiniteSpecials);
+
+    score = 0;
+    stageIdx = 0;
+    player = createPlayer(weaponLv);
+
+    menuScreen.classList.remove("launching");
+    menuScreen.classList.add("hidden");
+    gameoverScreen.classList.add("hidden");
+    victoryScreen.classList.add("hidden");
+    pauseScreen.classList.add("hidden");
+    if (qaModal) qaModal.classList.add("hidden");
+
+    if (warpTarget === "victory") {
+      stageIdx = STAGES.length - 1;
+      state = "victory";
+      showVictoryScreen();
+      updateHUD();
+      return;
+    }
+
+    hudEl.classList.remove("hidden");
+    bombBtn.classList.remove("hidden");
+    state = "playing";
+
+    if (warpTarget.startsWith("boss_")) {
+      const idx = clamp(parseInt(warpTarget.split("_")[1], 10) || 0, 0, STAGES.length - 1);
+      startStage(idx);
+      spawnQueue = [];
+      waveIdx = STAGES[idx].waves.length - 1;
+      bossWarningTimer = 2.2;
+      stageEntryTimer = 0;
+      starWarp = 0;
+      transitionFade = 0;
+      player.x = W * 0.5;
+      player.y = H * 0.82;
+      playTrack(`boss${idx + 1}`);
+      spawnBoss();
+      showBanner(`QA • BOSS ${idx + 1}`, STAGES[idx].boss.name, "Iniciando combate direto!", 1.8);
+      updateHUD();
+      return;
+    }
+
+    const stageNum = clamp(parseInt(warpTarget.split("_")[1], 10) || 0, 0, STAGES.length - 1);
+    startStage(stageNum);
+    updateHUD();
+  }
+
+  if (ENABLE_DEBUG_MENU && qaModal) {
+    let logoTapCount = 0;
+    let logoTapResetTimer = null;
+
+    if (qaLogoHotspot) {
+      qaLogoHotspot.addEventListener("click", () => {
+        if (state !== "menu") return;
+        logoTapCount++;
+        clearTimeout(logoTapResetTimer);
+        if (logoTapCount >= 5) {
+          logoTapCount = 0;
+          toggleQaModal(true);
+        } else {
+          logoTapResetTimer = setTimeout(() => {
+            logoTapCount = 0;
+          }, 2500);
+        }
+      });
+    }
+
+    document.getElementById("btn-qa-close")?.addEventListener("click", () => toggleQaModal(false));
+
+    document.getElementById("btn-qa-quick")?.addEventListener("click", () => {
+      startFromQa({
+        warpTarget: "boss_2",
+        enemyHpScale: 0.25,
+        weaponLv: 3,
+        godMode: false,
+        infiniteSpecials: false,
+      });
+    });
+
+    document.querySelectorAll("#qa-warp-grid .qa-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        qaSelectedWarp = btn.dataset.warp || "boss_2";
+        document.querySelectorAll("#qa-warp-grid .qa-chip").forEach((b) => b.classList.toggle("selected", b === btn));
+      });
+    });
+
+    document.querySelectorAll("#qa-hp-grid .qa-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        qaSelectedHp = parseFloat(btn.dataset.hp || "1") || 1;
+        document.querySelectorAll("#qa-hp-grid .qa-chip").forEach((b) => b.classList.toggle("selected", b === btn));
+      });
+    });
+
+    document.querySelectorAll("#qa-weapon-grid .qa-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        qaSelectedWeapon = parseInt(btn.dataset.lv || "3", 10) || 3;
+        document.querySelectorAll("#qa-weapon-grid .qa-chip").forEach((b) => b.classList.toggle("selected", b === btn));
+      });
+    });
+
+    document.getElementById("btn-qa-launch")?.addEventListener("click", () => {
+      const godMode = Boolean(document.getElementById("qa-god-mode")?.checked);
+      const infiniteSpecials = Boolean(document.getElementById("qa-inf-specials")?.checked);
+      startFromQa({
+        warpTarget: qaSelectedWarp,
+        enemyHpScale: qaSelectedHp,
+        weaponLv: qaSelectedWeapon,
+        godMode,
+        infiniteSpecials,
+      });
+    });
+
+    if (new URLSearchParams(window.location.search).get("debug") === "1") {
+      toggleQaModal(true);
+    }
+  } else if (qaLogoHotspot) {
+    qaLogoHotspot.classList.add("hidden");
+  }
 
   pauseBtn.addEventListener("click", togglePause);
   bombBtn.addEventListener("click", triggerBomb);

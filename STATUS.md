@@ -97,3 +97,7 @@ Bryan's Game/
 - **Correções Mobile (áudio + 60 FPS):**
   - Reequilíbrio BGM/SFX (`TRACK_VOLS` em `0.30–0.35`, `sfxMasterVol` em `0.90`, `busIn` em `0.92`, `shoot()` em `0.38+` com `minGap` de `55ms` e fallback seguro no `AudioManager`) + desbloqueio global via `touchstart`/`pointerdown`.
   - Otimização de FPS no mobile: `DPR` limitado a `1.5`, zero `ctx.shadowBlur` ativo em `render()`, sprites pré-renderizados para `flak_bomb`/`xeno_pod`/`omega_vortex`/auras e teto de `MAX_PARTICLES = 100` (`pushParticle`).
+- **Painel de QA / Debug Oculto (`ENABLE_DEBUG_MENU`):**
+  - Ativação secreta na tela inicial: **5 toques rápidos** (em até 2,5s) no logotipo `BRYAN'S GAME` (mobile), tecla **`F9`** (PC) ou URL com `?debug=1`.
+  - Recursos: atalho 1-toque `Boss 3 → Final (1/4 HP)`, Warp para `Fase 1–5` / `Boss 1–5` / `Tela Final` mantendo a progressão normal da campanha, multiplicador de HP (`100%`, `25%`, `10%`), nível inicial da arma (`Lv.1–Lv.5`), `God Mode`, `Especiais Infinitos` e etiqueta discreta no HUD.
+  - Isolamento: clicar no botão normal `START` reseta todas as flags de QA para o padrão.
