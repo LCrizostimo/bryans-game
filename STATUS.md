@@ -87,3 +87,10 @@ Bryan's Game/
 - [ ] Editar a mensagem personalizada final e a assinatura em `config.js`.
 - [ ] (Opcional) Substituir qualquer efeito sonoro por `.mp3` em `assets/sfx/`.
 - [ ] (Opcional) Testar em celular real (toque, volume, desempenho e instalação PWA).
+
+
+---
+
+## 5. Publicação PWA e GitHub Pages
+- **URL Pública:** `https://lcrizostimo.github.io/bryans-game/`
+- **PWA:** Configurado com `manifest.json` (`start_url: "./"`, `scope: "./"`, `display: "standalone"`), ícones `assets/icon-192.png` e `assets/icon-512.png`, e `sw.js` com estratégia **Network-First** (`skipWaiting` + `clients.claim`) para atualização automática no celular.
