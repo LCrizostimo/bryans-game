@@ -2493,6 +2493,7 @@
     bannerEl.classList.add("hidden");
     finalScoreEl.textContent = score.toLocaleString("pt-BR");
     victoryScreen.classList.remove("hidden");
+    playTrack("endgame");
 
     // Attempt autoplay of final audio (may work since user interacted recently)
     if (REWARD.audioPath) {
@@ -4802,6 +4803,7 @@
     boss4: document.getElementById("boss4-music"),
     stage5: document.getElementById("stage5-music"),
     boss5: document.getElementById("boss5-music"),
+    endgame: document.getElementById("endgame-music"),
   };
   const FADE_SECONDS = 5.0;
   let activeTrackKey = null;
@@ -4874,6 +4876,7 @@
         boss4: 0.72,
         stage5: 0.68,
         boss5: 0.72,
+        endgame: 0.65,
       };
       activeTrackBaseVol = TRACK_VOLS[key] ?? 0.64;
 
@@ -4902,6 +4905,11 @@
     const dur = el.duration;
     const cur = el.currentTime || 0;
     let factor = 1.0;
+
+    if (activeTrackKey === "endgame") {
+      el.volume = clamp(activeTrackBaseVol, 0, 1);
+      return;
+    }
 
     if (activeTrackKey !== "menu") {
       if (Number.isFinite(dur) && dur > 10) {
