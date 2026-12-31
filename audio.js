@@ -846,6 +846,49 @@ class AudioManager {
       osc.stop(st + 1.15);
     });
   }
+
+  warp() {
+    if (!this._ready()) return;
+    const ctx = this.ctx;
+    const t0 = ctx.currentTime;
+    const dur = 0.95;
+
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(0.001, t0);
+    bus.gain.linearRampToValueAtTime(0.45, t0 + 0.14);
+    bus.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    bus.connect(this.busIn);
+    if (this.reverbSend) bus.connect(this.reverbSend);
+
+    // Turbina / propulsor em aceleração
+    const osc = ctx.createOscillator();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(140, t0);
+    osc.frequency.exponentialRampToValueAtTime(860, t0 + dur * 0.85);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(320, t0);
+    filter.frequency.exponentialRampToValueAtTime(2400, t0 + dur * 0.85);
+    filter.Q.value = 2.2;
+
+    osc.connect(filter);
+    filter.connect(bus);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+
+    // Sub-harmônico suave de salto espacial
+    const sub = ctx.createOscillator();
+    sub.type = "sine";
+    sub.frequency.setValueAtTime(90, t0);
+    sub.frequency.exponentialRampToValueAtTime(320, t0 + dur * 0.8);
+    const subG = ctx.createGain();
+    subG.gain.value = 0.45;
+    sub.connect(subG);
+    subG.connect(bus);
+    sub.start(t0);
+    sub.stop(t0 + dur + 0.02);
+  }
 }
 
 window.sfx = new AudioManager();

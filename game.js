@@ -815,6 +815,18 @@
   let bossWarningTimer = 0;
   let bossDropTimer = 7.5;
   let stageClearTimer = 0;
+  let stageClearWarpTriggered = false;
+  let stageEntryTimer = 0;
+  let starWarp = 0;
+  let transitionFade = 0;
+
+  function isStageTransitioning() {
+    return stageClearTimer > 0 || stageEntryTimer > 0;
+  }
+
+  function isPlayerControlLocked() {
+    return (stageClearTimer > 0 && stageClearTimer <= 1.5) || stageEntryTimer > 0;
+  }
 
   // Input state
   const keys = {};
@@ -970,12 +982,21 @@
     bossWarningTimer = 0;
     bossDropTimer = 7.0;
     stageClearTimer = 0;
+    stageClearWarpTriggered = false;
+    stageEntryTimer = idx > 0 ? 0.95 : 0.65;
+    starWarp = idx > 0 ? 1.0 : 0.35;
+    transitionFade = idx > 0 ? 1.0 : 0;
 
     if (player) {
       player.hp = Math.min(player.maxHp, player.hp + 30);
       player.shield = Math.max(player.shield, 1);
       player.bombs = Math.max(player.bombs, 2);
-      player.invuln = 1.2;
+      player.invuln = 1.4;
+      player.fireCd = 0.2;
+      player.missileCd = 0.4;
+      player.tilt = 0;
+      player.x = W * 0.5;
+      player.y = H + 48;
     }
 
     const st = STAGES[idx];
@@ -1347,7 +1368,7 @@
   }
 
   function triggerBomb() {
-    if (state !== "playing" || !player || player.bombs <= 0) return;
+    if (state !== "playing" || !player || player.bombs <= 0 || isStageTransitioning()) return;
     player.bombs--;
     window.sfx.bomb();
     shake = 18;
@@ -1739,8 +1760,9 @@
 
     if (stageIdx < STAGES.length - 1) {
       window.sfx.stageClear();
-      stageClearTimer = 2.6;
-      showBanner(`FASE ${stageIdx + 1} CONCLUÍDA`, `${boss.name} DESTRUÍDO!`, "Preparando próximo setor...", 2.4);
+      stageClearTimer = 3.2;
+      stageClearWarpTriggered = false;
+      showBanner(`FASE ${stageIdx + 1} CONCLUÍDA`, `${boss.name} DESTRUÍDO!`, "Coletando espólios...", 1.65);
       maybeDropPowerup(boss.x - 28, boss.y, true, "weapon");
       maybeDropPowerup(boss.x + 28, boss.y, true, "heal");
     } else {
@@ -1787,11 +1809,12 @@
   // ==================== UPDATE LOOP ====================
   function update(dt) {
     time += dt;
-    gridScroll = (gridScroll + (state === "playing" ? 130 : 50) * dt) % 44;
+    const warpMul = 1 + starWarp * 6.5;
+    gridScroll = (gridScroll + (state === "playing" ? 130 * warpMul : 50) * dt) % 44;
 
     // Stars always scroll
     for (const s of stars) {
-      s.y += s.speed * (state === "playing" ? 1.15 : 0.45) * dt;
+      s.y += s.speed * (state === "playing" ? 1.15 * warpMul : 0.45) * dt;
       if (s.y > H + 4) {
         s.y = -4;
         s.x = Math.random() * W;
@@ -1826,21 +1849,74 @@
 
     if (state !== "playing") return;
 
-    // Keyboard movement
-    let kx = 0;
-    let ky = 0;
-    if (keys["ArrowLeft"] || keys["KeyA"]) kx -= 1;
-    if (keys["ArrowRight"] || keys["KeyD"]) kx += 1;
-    if (keys["ArrowUp"] || keys["KeyW"]) ky -= 1;
-    if (keys["ArrowDown"] || keys["KeyS"]) ky += 1;
-    if (kx !== 0 || ky !== 0) {
-      const mag = Math.hypot(kx, ky);
-      const sp = 360;
-      player.x = clamp(player.x + (kx / mag) * sp * dt, 24, W - 24);
-      player.y = clamp(player.y + (ky / mag) * sp * dt, 78, H - 34);
-      player.tilt += ((kx / mag) * 0.35 - player.tilt) * Math.min(1, dt * 14);
+    // Stage transition & player movement
+    if (stageClearTimer > 0 && stageClearTimer <= 1.5) {
+      // Phase B: Hyper-Boost Warp-Out
+      if (!stageClearWarpTriggered) {
+        stageClearWarpTriggered = true;
+        window.sfx.warp();
+        showBanner("HIPERESPAÇO", `SETOR ${stageIdx + 2}`, "Iniciando salto estelar...", 1.35);
+      }
+      const warpT = 1 - stageClearTimer / 1.5;
+      player.x += (W * 0.5 - player.x) * Math.min(1, dt * 6.5);
+      player.tilt *= Math.pow(0.04, dt);
+
+      if (warpT < 0.24) {
+        player.y += 42 * dt;
+        starWarp = Math.min(0.55, starWarp + dt * 1.6);
+      } else {
+        starWarp = Math.min(1.85, starWarp + dt * 2.5);
+        const accel = (warpT - 0.24) / 0.76;
+        const boostSp = 240 + accel * accel * 1480;
+        player.y -= boostSp * dt;
+
+        if (Math.random() < dt * 45) {
+          particles.push({
+            x: player.x + rand(-8, 8),
+            y: player.y + 24,
+            vx: rand(-24, 24),
+            vy: rand(220, 420),
+            size: rand(2.2, 4.0),
+            color: Math.random() < 0.5 ? "#2cf6ff" : "#fff5c2",
+            life: 0.24,
+            maxLife: 0.24,
+          });
+        }
+      }
+
+      if (stageClearTimer < 0.42) {
+        transitionFade = clamp(1 - stageClearTimer / 0.42, 0, 1);
+      }
+    } else if (stageEntryTimer > 0) {
+      // Phase C: Next Stage Fly-In
+      stageEntryTimer = Math.max(0, stageEntryTimer - dt);
+      const totalEntry = stageIdx > 0 ? 0.95 : 0.65;
+      const p = 1 - stageEntryTimer / totalEntry;
+      const eased = 1 - Math.pow(1 - p, 3);
+      player.x = W * 0.5;
+      player.y = (H + 48) + ((H * 0.82) - (H + 48)) * eased;
+      player.tilt *= Math.pow(0.04, dt);
+      starWarp = Math.max(0, starWarp - dt * 1.6);
+      transitionFade = Math.max(0, transitionFade - dt * 2.4);
     } else {
-      player.tilt *= Math.pow(0.08, dt);
+      // Normal manual keyboard movement
+      let kx = 0;
+      let ky = 0;
+      if (keys["ArrowLeft"] || keys["KeyA"]) kx -= 1;
+      if (keys["ArrowRight"] || keys["KeyD"]) kx += 1;
+      if (keys["ArrowUp"] || keys["KeyW"]) ky -= 1;
+      if (keys["ArrowDown"] || keys["KeyS"]) ky += 1;
+      if (kx !== 0 || ky !== 0) {
+        const mag = Math.hypot(kx, ky);
+        const sp = 360;
+        player.x = clamp(player.x + (kx / mag) * sp * dt, 24, W - 24);
+        player.y = clamp(player.y + (ky / mag) * sp * dt, 78, H - 34);
+        player.tilt += ((kx / mag) * 0.35 - player.tilt) * Math.min(1, dt * 14);
+      } else {
+        player.tilt *= Math.pow(0.08, dt);
+      }
+      starWarp = Math.max(0, starWarp - dt * 2.0);
+      transitionFade = Math.max(0, transitionFade - dt * 2.4);
     }
 
     if (player.invuln > 0) player.invuln -= dt;
@@ -1849,31 +1925,33 @@
       if (player.overdrive < 0) player.overdrive = 0;
     }
 
-    // Auto-fire
-    player.fireCd -= dt;
-    const baseRate = player.overdrive > 0 ? 0.085 : 0.145;
-    if (player.fireCd <= 0) {
-      player.fireCd = baseRate;
-      firePlayerWeapons();
+    // Auto-fire (disabled during stage transitions so shooting stops cleanly)
+    if (!isStageTransitioning()) {
+      player.fireCd -= dt;
+      const baseRate = player.overdrive > 0 ? 0.085 : 0.145;
+      if (player.fireCd <= 0) {
+        player.fireCd = baseRate;
+        firePlayerWeapons();
+      }
+
+      player.missileCd -= dt;
+      if (player.missileCd <= 0) {
+        player.missileCd = player.overdrive > 0 ? 0.55 : 0.9;
+        fireHomingMissile();
+      }
     }
 
-    player.missileCd -= dt;
-    if (player.missileCd <= 0) {
-      player.missileCd = player.overdrive > 0 ? 0.55 : 0.9;
-      fireHomingMissile();
-    }
-
-    // Stage clear transition
+    // Stage clear countdown (do NOT return early so bullets, flashes & powerups finish updating cleanly)
     if (stageClearTimer > 0) {
       stageClearTimer -= dt;
       if (stageClearTimer <= 0) {
         startStage(stageIdx + 1);
+        return;
       }
-      return;
     }
 
     // Wave spawning
-    if (!bossSpawned) {
+    if (!bossSpawned && !isStageTransitioning()) {
       if (spawnQueue.length > 0) {
         spawnTimer += dt;
         while (spawnQueue.length > 0 && spawnQueue[0].delay <= spawnTimer) {
@@ -2146,7 +2224,7 @@
     const bgImg = SPRITES.bg[st.bgIdx];
     if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
       const tileH = Math.max(H, Math.round(W * (bgImg.naturalHeight / bgImg.naturalWidth)));
-      const scrollY = (time * (state === "playing" ? 42 : 16)) % tileH;
+      const scrollY = (time * (state === "playing" ? 42 * (1 + starWarp * 4.5) : 16)) % tileH;
       ctx.drawImage(bgImg, 0, scrollY - tileH, W, tileH);
       ctx.drawImage(bgImg, 0, scrollY, W, tileH);
       // Readability tint
@@ -2167,11 +2245,16 @@
     ctx.fillStyle = g2;
     ctx.fillRect(0, 0, W, H);
 
-    // Parallax stars for depth & speed feeling
+    // Parallax stars for depth & speed feeling (stretch into hyperspace lines during warp)
     for (const s of stars) {
       ctx.globalAlpha = s.alpha * 0.85;
-      ctx.fillStyle = s.hue;
-      ctx.fillRect(s.x, s.y, s.size, s.size);
+      ctx.fillStyle = starWarp > 0.4 && Math.random() < 0.35 ? "#2cf6ff" : s.hue;
+      if (starWarp > 0.05) {
+        const streakH = s.size * (1 + starWarp * 14);
+        ctx.fillRect(s.x, s.y - streakH * 0.5, s.size, streakH);
+      } else {
+        ctx.fillRect(s.x, s.y, s.size, s.size);
+      }
     }
     ctx.globalAlpha = 1;
   }
@@ -2206,12 +2289,13 @@
       ctx.restore();
     }
 
-    // Engine flame
-    const flameLen = 14 + Math.sin(time * 42) * 5 + (player.overdrive > 0 ? 10 : 0);
+    // Engine flame (flares into hyper-afterburner during stage warp)
+    const warpFlame = isPlayerControlLocked() ? 18 + starWarp * 22 : 0;
+    const flameLen = 14 + Math.sin(time * 42) * 5 + (player.overdrive > 0 ? 10 : 0) + warpFlame;
     ctx.save();
-    ctx.shadowColor = player.overdrive > 0 ? "#ffbe3b" : "#ff6c3f";
-    ctx.shadowBlur = 12;
-    ctx.fillStyle = player.overdrive > 0 ? "#ffbe3b" : "#ff8f3f";
+    ctx.shadowColor = warpFlame > 0 ? "#2cf6ff" : (player.overdrive > 0 ? "#ffbe3b" : "#ff6c3f");
+    ctx.shadowBlur = warpFlame > 0 ? 18 : 12;
+    ctx.fillStyle = warpFlame > 0 ? "#2cf6ff" : (player.overdrive > 0 ? "#ffbe3b" : "#ff8f3f");
     ctx.beginPath();
     ctx.moveTo(-6, 18);
     ctx.lineTo(6, 18);
@@ -2966,6 +3050,18 @@
       ctx.globalAlpha = 1;
     }
 
+    // Hyperspace sector transition fade
+    if (transitionFade > 0.005) {
+      ctx.save();
+      ctx.globalAlpha = transitionFade;
+      const gFade = ctx.createRadialGradient(W * 0.5, H * 0.45, 20, W * 0.5, H * 0.45, H * 0.75);
+      gFade.addColorStop(0, "#19123a");
+      gFade.addColorStop(1, "#05030d");
+      ctx.fillStyle = gFade;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
@@ -2980,7 +3076,7 @@
   }
 
   function onPointerMove(ev) {
-    if (!pointerActive || ev.pointerId !== pointerId || state !== "playing" || !player) return;
+    if (!pointerActive || ev.pointerId !== pointerId || state !== "playing" || !player || isPlayerControlLocked()) return;
     const dx = ev.clientX - lastPX;
     const dy = ev.clientY - lastPY;
     lastPX = ev.clientX;
