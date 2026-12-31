@@ -1,0 +1,21 @@
+PASTA OPCIONAL DE EFEITOS SONOROS (.MP3)
+=========================================
+O jogo já possui um sintetizador Web Audio em camadas (estilo Sky Force / Galaxy Attack).
+Caso queira substituir qualquer efeito sonoro por um arquivo .mp3 próprio no futuro,
+basta soltar o arquivo nesta pasta com qualquer um dos nomes abaixo:
+
+  - shoot.mp3          (Tiro principal da nave)
+  - hit.mp3            (Impacto metálico nos inimigos/boss)
+  - enemy_explode.mp3  (Explosão de inimigo comum)
+  - boss_explode.mp3   (Explosão longa de Boss)
+  - powerup.mp3        (Coleta de Power-Up)
+  - boss_warning.mp3   (Sirene de alerta de Boss)
+  - bomb.mp3           (Bomba EMP)
+  - shield_hit.mp3     (Impacto absorvido pelo escudo)
+  - player_hit.mp3     (Dano na nave do jogador)
+  - stage_clear.mp3    (Fase concluída)
+  - victory.mp3        (Vitória final)
+
+O AudioManager detecta automaticamente os arquivos existentes, aplica variação
+aleatória de pitch/volume e permite sons simultâneos (polifonia). O que não estiver
+aqui continua usando automaticamente o sintetizador em camadas como fallback!

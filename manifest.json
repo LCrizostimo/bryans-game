@@ -1,0 +1,10 @@
+{
+  "name": "Neon Star - Operação Ômega",
+  "short_name": "Neon Star",
+  "description": "Jogo de nave estilo arcade neon com 5 fases, 5 chefões e uma surpresa no final.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06040f",
+  "theme_color": "#06040f"
+}

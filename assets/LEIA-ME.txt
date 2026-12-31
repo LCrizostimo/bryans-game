@@ -1,0 +1,14 @@
+Coloque nesta pasta os dois arquivos da surpresa final (após derrotar o 5º boss):
+
+1. Foto final:
+   assets/final-foto.jpg
+   (Se usar .png, basta alterar "photoPath" no arquivo config.js)
+
+2. Áudio final:
+   assets/final-audio.mp3
+   (Se usar .m4a, .ogg ou .wav, basta alterar "audioPath" no arquivo config.js)
+
+3. Mensagem final:
+   Abra o arquivo config.js em qualquer editor de texto e edite o campo "message" e "signature".
+
+Enquanto esses arquivos não forem colocados aqui, a tela final mostra um espaço elegante avisando exatamente onde adicioná-los, para você testar tudo desde já!

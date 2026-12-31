@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#06040f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Neon Star — Operação Ômega</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" aria-label="Área do jogo"></canvas>
+
+    <!-- HUD durante o jogo -->
+    <header id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-top">
+        <div class="hud-group">
+          <div class="hud-label">FASE <span id="hud-stage">1/5</span></div>
+          <div class="bar-wrap hp-wrap" title="Integridade da nave">
+            <div id="hud-hp-fill" class="bar-fill hp-fill"></div>
+            <span id="hud-hp-text" class="bar-text">100</span>
+          </div>
+          <div class="bar-wrap shield-wrap" title="Escudo de energia">
+            <div id="hud-shield-fill" class="bar-fill shield-fill"></div>
+            <span id="hud-shield-text" class="bar-text">0/3</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div id="hud-score" class="hud-score">0</div>
+          <div class="hud-weapon-chip">
+            <span id="hud-weapon-level">ARMA LV.1</span>
+            <span id="hud-overdrive-badge" class="overdrive-chip hidden">TURBO</span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btn-mute" class="icon-btn" type="button" aria-label="Alternar som" title="Som">
+            <span id="mute-icon">🔊</span>
+          </button>
+          <button id="btn-pause" class="icon-btn" type="button" aria-label="Pausar jogo" title="Pausar">
+            ⏸
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de progresso da fase -->
+      <div class="wave-progress-wrap">
+        <div id="wave-progress-fill" class="wave-progress-fill"></div>
+      </div>
+
+      <!-- Barra do Boss -->
+      <div id="boss-hud" class="boss-hud hidden">
+        <img id="boss-portrait" class="boss-portrait" src="" alt="Retrato do chefe" />
+        <div class="boss-hud-main">
+          <div class="boss-meta">
+            <span id="boss-name" class="boss-name">CORSÁRIO DE FERRO</span>
+            <span id="boss-hp-pct" class="boss-pct">100%</span>
+          </div>
+          <div class="boss-bar-wrap">
+            <div id="boss-hp-fill" class="boss-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Botão de Bomba EMP (canto inferior direito) -->
+    <button id="btn-bomb" class="bomb-btn hidden" type="button" aria-label="Usar Bomba EMP">
+      <span class="bomb-ring"></span>
+      <span class="bomb-icon">⚡</span>
+      <span id="hud-bombs" class="bomb-count">2</span>
+    </button>
+
+    <!-- Aviso de Boss / Transição de Fase -->
+    <div id="banner-overlay" class="banner-overlay hidden">
+      <div id="banner-kicker" class="banner-kicker">ALERTA</div>
+      <div id="banner-title" class="banner-title">CHEFE APROXIMANDO</div>
+      <div id="banner-sub" class="banner-sub">Prepare suas armas</div>
+    </div>
+
+    <!-- Tela Inicial (Arte 9:16 interativa BRYAN'S GAME) -->
+    <section id="menu-screen" class="menu-art-screen" aria-label="Menu inicial">
+      <div id="menu-stage" class="menu-stage">
+        <!-- Fundo principal -->
+        <img
+          id="menu-bg-img"
+          class="menu-bg-img"
+          src="assets/Sci-fi_space_shooter_start_menu_7d3b2ade_2K.jpg"
+          alt="Bryan's Game — Tela Inicial"
+          draggable="false"
+        />
+
+        <!-- Camada da nave central com micro-flutuação suave (aceita assets/menu-ship.png se existir) -->
+        <div id="menu-ship-layer" class="menu-ship-layer" aria-hidden="true">
+          <img
+            id="menu-ship-img"
+            class="menu-ship-img"
+            src="assets/Sci-fi_space_shooter_start_menu_7d3b2ade_2K.jpg"
+            alt=""
+            draggable="false"
+          />
+        </div>
+
+        <!-- LEDs pulsantes (posicionados em porcentagem relativa ao contêiner 9:16) -->
+        <div class="menu-leds" aria-hidden="true">
+          <!-- LOGO: Painéis ciano laterais superiores (ao lado de BRYAN'S) -->
+          <span class="led led-cyan led-logo-side-l"></span>
+          <span class="led led-cyan led-logo-side-r"></span>
+          <span class="led led-cyan led-logo-edge-top-l"></span>
+          <span class="led led-cyan led-logo-edge-top-r"></span>
+          <span class="led led-cyan led-logo-edge-bot-l"></span>
+          <span class="led led-cyan led-logo-edge-bot-r"></span>
+
+          <!-- LOGO: Chevrons e painéis laranja/âmbar -->
+          <span class="led led-amber led-logo-chev-top"></span>
+          <span class="led led-amber led-logo-chev-bot"></span>
+          <span class="led led-amber led-logo-lower-l"></span>
+          <span class="led led-amber led-logo-lower-r"></span>
+
+          <!-- BOTÃO START: Moldura interna âmbar/dourada -->
+          <span class="led led-amber led-start-frame"></span>
+          <!-- BOTÃO START: Cápsulas laterais e filetes ciano -->
+          <span class="led led-cyan led-start-cap-l"></span>
+          <span class="led led-cyan led-start-cap-r"></span>
+          <span class="led led-cyan led-start-bar-top"></span>
+          <span class="led led-cyan led-start-bar-bot"></span>
+        </div>
+
+        <!-- Canvas de partículas dos propulsores e LEDs das asas -->
+        <canvas id="menu-fx-canvas" class="menu-fx-canvas" aria-hidden="true"></canvas>
+
+        <!-- Área clicável/tocável invisível exatamente sobre o botão START -->
+        <button id="btn-play" class="start-hotspot" type="button" aria-label="Iniciar jogo">
+          <span class="start-hotspot-glow" aria-hidden="true"></span>
+        </button>
+
+        <!-- Seletor discreto da cor da nave no rodapé -->
+        <div class="ship-picker menu-ship-picker" role="radiogroup" aria-label="Escolha sua nave">
+          <button class="ship-option selected" type="button" data-ship="blue" aria-pressed="true" title="Nave Azul">
+            <img src="assets/sprites/player_blue_3.png" alt="Nave Azul" />
+            <span>AZUL</span>
+          </button>
+          <button class="ship-option" type="button" data-ship="red" aria-pressed="false" title="Nave Vermelha">
+            <img src="assets/sprites/player_red_3.png" alt="Nave Vermelha" />
+            <span>VERMELHA</span>
+          </button>
+          <button class="ship-option" type="button" data-ship="gold" aria-pressed="false" title="Nave Dourada">
+            <img src="assets/sprites/player_gold_3.png" alt="Nave Dourada" />
+            <span>DOURADA</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tela de Pausa -->
+    <section id="pause-screen" class="overlay-screen hidden">
+      <div class="menu-card compact">
+        <div class="eyebrow">SISTEMA EM ESPERA</div>
+        <h2 class="screen-title">PAUSADO</h2>
+        <button id="btn-resume" class="primary-btn" type="button">CONTINUAR</button>
+        <button id="btn-restart-pause" class="secondary-btn" type="button">REINICIAR FASE</button>
+        <button id="btn-menu-pause" class="ghost-btn" type="button">MENU INICIAL</button>
+      </div>
+    </section>
+
+    <!-- Tela de Game Over -->
+    <section id="gameover-screen" class="overlay-screen hidden">
+      <div class="menu-card compact danger-card">
+        <div class="eyebrow danger-text">NAVE DESTRUÍDA</div>
+        <h2 class="screen-title danger-title">FIM DE JOGO</h2>
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-label">FASE</span>
+            <span id="go-stage" class="stat-val">1/5</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">PONTOS</span>
+            <span id="go-score" class="stat-val">0</span>
+          </div>
+        </div>
+        <button id="btn-retry-stage" class="primary-btn" type="button">TENTAR FASE NOVAMENTE</button>
+        <button id="btn-restart-all" class="secondary-btn" type="button">RECOMEÇAR DO ZERO</button>
+      </div>
+    </section>
+
+    <!-- Tela Final Especial (após o 5º boss) -->
+    <section id="victory-screen" class="overlay-screen victory-screen hidden">
+      <div class="victory-card">
+        <div id="final-badge" class="victory-badge">MISSÃO CUMPRIDA</div>
+        <h2 id="final-title" class="victory-title">Você venceu o Imperador Ômega!</h2>
+
+        <div class="final-score-strip">
+          <span>PONTUAÇÃO FINAL</span>
+          <strong id="final-score">0</strong>
+        </div>
+
+        <!-- Foto especial -->
+        <div class="final-photo-frame">
+          <img id="final-photo" class="final-photo" src="" alt="Foto especial de vitória" />
+          <div id="final-photo-fallback" class="media-fallback hidden">
+            <span class="fallback-icon">🖼️</span>
+            <strong>Sua foto vai aparecer aqui</strong>
+            <small>Coloque a imagem em <code>assets/final-foto.jpg</code></small>
+          </div>
+        </div>
+
+        <!-- Áudio especial -->
+        <div class="final-audio-box">
+          <button id="btn-final-audio" class="audio-play-btn" type="button">
+            <span id="audio-btn-icon">▶</span>
+            <span id="audio-btn-label">Ouvir mensagem de áudio</span>
+          </button>
+          <audio id="final-audio" preload="auto"></audio>
+          <div id="final-audio-bar" class="audio-progress-wrap hidden">
+            <div id="final-audio-fill" class="audio-progress-fill"></div>
+          </div>
+          <small id="final-audio-fallback" class="audio-fallback hidden">
+            Coloque seu áudio em <code>assets/final-audio.mp3</code>
+          </small>
+        </div>
+
+        <!-- Mensagem personalizada -->
+        <div class="final-message-box">
+          <p id="final-message" class="final-message"></p>
+          <p id="final-signature" class="final-signature"></p>
+        </div>
+
+        <button id="btn-play-again" class="primary-btn" type="button">JOGAR NOVAMENTE</button>
+      </div>
+    </section>
+  </div>
+
+  <audio id="menu-music" src="Musicas/Musica menu.mp3" loop preload="auto"></audio>
+  <audio id="stage1-music" src="Musicas/Fase 1.mp3" loop preload="auto"></audio>
+  <audio id="boss1-music" src="Musicas/Boss 1.mp3" loop preload="auto"></audio>
+  <audio id="stage2-music" src="Musicas/fase 2.mp3" loop preload="auto"></audio>
+  <audio id="boss2-music" src="Musicas/Boss 2.mp3" loop preload="auto"></audio>
+  <audio id="stage3-music" src="Musicas/fase 3.mp3" loop preload="auto"></audio>
+  <audio id="boss3-music" src="Musicas/Boss 3.mp3" loop preload="auto"></audio>
+  <audio id="stage4-music" src="Musicas/fase 4.mp3" loop preload="auto"></audio>
+  <audio id="boss4-music" src="Musicas/Boss 4.mp3" loop preload="auto"></audio>
+  <audio id="stage5-music" src="Musicas/fase 5.mp3" loop preload="auto"></audio>
+  <audio id="boss5-music" src="Musicas/Boss 5.mp3" loop preload="auto"></audio>
+  <script src="config.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
