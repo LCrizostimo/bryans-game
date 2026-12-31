@@ -4861,21 +4861,21 @@
       el.muted = window.sfx.muted;
       el.playbackRate = 1.0;
 
-      // Mixagem mobile: trilha sonora em ~30-35% para os SFX de tiro/explosão ficarem bem nítidos!
+      // Mixagem equilibrada: música em destaque (~64-72%) e SFX nítidos sem sobrepor a trilha
       const TRACK_VOLS = {
-        menu: 0.34,
-        stage1: 0.30,
-        boss1: 0.33,
-        stage2: 0.30,
-        boss2: 0.33,
-        stage3: 0.30,
-        boss3: 0.33,
-        stage4: 0.33,
-        boss4: 0.35,
-        stage5: 0.33,
-        boss5: 0.35,
+        menu: 0.62,
+        stage1: 0.64,
+        boss1: 0.68,
+        stage2: 0.64,
+        boss2: 0.68,
+        stage3: 0.64,
+        boss3: 0.68,
+        stage4: 0.68,
+        boss4: 0.72,
+        stage5: 0.68,
+        boss5: 0.72,
       };
-      activeTrackBaseVol = TRACK_VOLS[key] ?? 0.32;
+      activeTrackBaseVol = TRACK_VOLS[key] ?? 0.64;
 
       if (isNewTrack) {
         activeTrackHasLooped = false;

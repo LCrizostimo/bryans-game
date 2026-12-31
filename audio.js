@@ -40,7 +40,7 @@ class AudioManager {
     this.brownNoiseBuf = null;
 
     this.muted = false;
-    this.sfxMasterVol = 0.90; // Volume master alto e nítido sobre a música de fundo (~30-35% BGM)
+    this.sfxMasterVol = 0.52; // Equilíbrio: música em destaque (~65-72%), SFX nítidos sem abafar a trilha
     this.lastShotMs = 0;
     this.lastHitMs = 0;
 
@@ -73,7 +73,7 @@ class AudioManager {
 
     // Entrada do barramento de SFX
     this.busIn = ctx.createGain();
-    this.busIn.gain.value = 0.92;
+    this.busIn.gain.value = 0.78;
 
     // Compressor de punch arcade (segura picos quando dezenas de sons tocam juntos)
     this.compressor = ctx.createDynamicsCompressor();
@@ -292,7 +292,7 @@ class AudioManager {
       const dur = 0.095 + level * 0.006;
 
       const voice = ctx.createGain();
-      const baseLevel = (0.38 + level * 0.025 + (overdrive ? 0.04 : 0)) * volVar;
+      const baseLevel = (0.24 + level * 0.018 + (overdrive ? 0.025 : 0)) * volVar;
       voice.gain.setValueAtTime(baseLevel, t0);
       voice.gain.exponentialRampToValueAtTime(0.001, t0 + dur + 0.02);
       voice.connect(this.busIn);
