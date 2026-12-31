@@ -94,3 +94,6 @@ Bryan's Game/
 ## 5. Publicação PWA e GitHub Pages
 - **URL Pública:** `https://lcrizostimo.github.io/bryans-game/`
 - **PWA:** Configurado com `manifest.json` (`start_url: "./"`, `scope: "./"`, `display: "standalone"`), ícones `assets/icon-192.png` e `assets/icon-512.png`, e `sw.js` com estratégia **Network-First** (`skipWaiting` + `clients.claim`) para atualização automática no celular.
+- **Correções Mobile (áudio + 60 FPS):**
+  - Reequilíbrio BGM/SFX (`TRACK_VOLS` em `0.30–0.35`, `sfxMasterVol` em `0.90`, `busIn` em `0.92`, `shoot()` em `0.38+` com `minGap` de `55ms` e fallback seguro no `AudioManager`) + desbloqueio global via `touchstart`/`pointerdown`.
+  - Otimização de FPS no mobile: `DPR` limitado a `1.5`, zero `ctx.shadowBlur` ativo em `render()`, sprites pré-renderizados para `flak_bomb`/`xeno_pod`/`omega_vortex`/auras e teto de `MAX_PARTICLES = 100` (`pushParticle`).

@@ -40,7 +40,7 @@ class AudioManager {
     this.brownNoiseBuf = null;
 
     this.muted = false;
-    this.sfxMasterVol = 0.30; // Volume master reduzido para não sobrepor a trilha sonora
+    this.sfxMasterVol = 0.90; // Volume master alto e nítido sobre a música de fundo (~30-35% BGM)
     this.lastShotMs = 0;
     this.lastHitMs = 0;
 
@@ -73,18 +73,13 @@ class AudioManager {
 
     // Entrada do barramento de SFX
     this.busIn = ctx.createGain();
-    this.busIn.gain.value = 0.68;
-
-    // Saturação analógica sutil (WaveShaper soft-clipping tanh) para encorpar graves/médios
-    this.saturator = ctx.createWaveShaper();
-    this.saturator.curve = this._makeSoftClipCurve(1.45);
-    this.saturator.oversample = "2x";
+    this.busIn.gain.value = 0.92;
 
     // Compressor de punch arcade (segura picos quando dezenas de sons tocam juntos)
     this.compressor = ctx.createDynamicsCompressor();
-    this.compressor.threshold.value = -15;
-    this.compressor.knee.value = 10;
-    this.compressor.ratio.value = 5.5;
+    this.compressor.threshold.value = -14;
+    this.compressor.knee.value = 12;
+    this.compressor.ratio.value = 4.5;
     this.compressor.attack.value = 0.002;
     this.compressor.release.value = 0.14;
 
@@ -92,38 +87,53 @@ class AudioManager {
     this.masterGain = ctx.createGain();
     this.masterGain.gain.value = this.muted ? 0 : this.sfxMasterVol;
 
-    this.busIn.connect(this.saturator);
-    this.saturator.connect(this.compressor);
+    // Saturação suave opcional (oversample "none" para leveza no mobile)
+    try {
+      this.saturator = ctx.createWaveShaper();
+      this.saturator.curve = this._makeSoftClipCurve(1.35);
+      this.saturator.oversample = "none";
+      this.busIn.connect(this.saturator);
+      this.saturator.connect(this.compressor);
+    } catch (_) {
+      this.busIn.connect(this.compressor);
+    }
     this.compressor.connect(this.masterGain);
     this.masterGain.connect(ctx.destination);
 
-    // Auxiliar 1: Reverb espacial sintético (cauda de explosão de Boss / sirene)
-    this.reverbSend = ctx.createConvolver();
-    this.reverbSend.buffer = this._makeImpulseResponse(1.35, 2.6);
-    const reverbGain = ctx.createGain();
-    reverbGain.gain.value = 0.42;
-    this.reverbSend.connect(reverbGain);
-    reverbGain.connect(this.busIn);
+    // Auxiliares opcionais (Reverb e Delay) com fallback seguro
+    try {
+      this.reverbSend = ctx.createConvolver();
+      this.reverbSend.buffer = this._makeImpulseResponse(0.85, 2.8);
+      const reverbGain = ctx.createGain();
+      reverbGain.gain.value = 0.32;
+      this.reverbSend.connect(reverbGain);
+      reverbGain.connect(this.busIn);
+    } catch (_) {
+      this.reverbSend = null;
+    }
 
-    // Auxiliar 2: Delay/Eco cristalino (coleta de Power-Up / fanfarras)
-    this.delaySend = ctx.createGain();
-    this.delaySend.gain.value = 1.0;
-    const delayNode = ctx.createDelay(0.5);
-    delayNode.delayTime.value = 0.115;
-    const fbGain = ctx.createGain();
-    fbGain.gain.value = 0.34;
-    const fbFilter = ctx.createBiquadFilter();
-    fbFilter.type = "lowpass";
-    fbFilter.frequency.value = 2600;
-    const delayWet = ctx.createGain();
-    delayWet.gain.value = 0.36;
+    try {
+      this.delaySend = ctx.createGain();
+      this.delaySend.gain.value = 1.0;
+      const delayNode = ctx.createDelay(0.5);
+      delayNode.delayTime.value = 0.115;
+      const fbGain = ctx.createGain();
+      fbGain.gain.value = 0.28;
+      const fbFilter = ctx.createBiquadFilter();
+      fbFilter.type = "lowpass";
+      fbFilter.frequency.value = 2600;
+      const delayWet = ctx.createGain();
+      delayWet.gain.value = 0.3;
 
-    this.delaySend.connect(delayNode);
-    delayNode.connect(fbFilter);
-    fbFilter.connect(fbGain);
-    fbGain.connect(delayNode);
-    delayNode.connect(delayWet);
-    delayWet.connect(this.busIn);
+      this.delaySend.connect(delayNode);
+      delayNode.connect(fbFilter);
+      fbFilter.connect(fbGain);
+      fbGain.connect(delayNode);
+      delayNode.connect(delayWet);
+      delayWet.connect(this.busIn);
+    } catch (_) {
+      this.delaySend = null;
+    }
   }
 
   _makeSoftClipCurve(drive = 1.4) {
@@ -268,24 +278,24 @@ class AudioManager {
   // ==================== 1. TIRO DO JOGADOR (3 CAMADAS + EVOLUÇÃO) ====================
   shoot(level = 1, overdrive = false) {
     const nowMs = performance.now();
-    const minGap = overdrive ? 48 : 62;
-    if (nowMs - this.lastShotMs < minGap) return;
+    if (nowMs - this.lastShotMs < 55) return; // Limite mínimo de 55ms para não saturar no Android
     this.lastShotMs = nowMs;
 
-    if (this._tryPlaySample("shoot", 0.08, 0.72)) return;
+    if (this._tryPlaySample("shoot", 0.08, 0.85)) return;
     if (!this._ready()) return;
 
-    const ctx = this.ctx;
-    const t0 = ctx.currentTime;
-    const pitch = this._jitter(0.075); // ±7.5% pitch aleatório
-    const volVar = this._jitter(0.08);
-    const dur = 0.095 + level * 0.006;
+    try {
+      const ctx = this.ctx;
+      const t0 = ctx.currentTime;
+      const pitch = this._jitter(0.075); // ±7.5% pitch aleatório
+      const volVar = this._jitter(0.08);
+      const dur = 0.095 + level * 0.006;
 
-    const voice = ctx.createGain();
-    const baseLevel = (0.20 + level * 0.015 + (overdrive ? 0.03 : 0)) * volVar;
-    voice.gain.setValueAtTime(baseLevel, t0);
-    voice.gain.exponentialRampToValueAtTime(0.0008, t0 + dur + 0.02);
-    voice.connect(this.busIn);
+      const voice = ctx.createGain();
+      const baseLevel = (0.38 + level * 0.025 + (overdrive ? 0.04 : 0)) * volVar;
+      voice.gain.setValueAtTime(baseLevel, t0);
+      voice.gain.exponentialRampToValueAtTime(0.001, t0 + dur + 0.02);
+      voice.connect(this.busIn);
 
     // CAMADA 1: Transiente agudo curtíssimo (clique mecânico/energético de ataque ~14ms)
     const clickOsc = ctx.createOscillator();
@@ -349,6 +359,9 @@ class AudioManager {
     subGain.connect(voice);
     sub.start(t0);
     sub.stop(t0 + 0.08);
+    } catch (_) {
+      // Fallback silencioso para nunca travar o loop de tiro no mobile
+    }
   }
 
   // ==================== 2. IMPACTO METÁLICO EM BLINDAGEM ====================

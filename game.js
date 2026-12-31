@@ -146,7 +146,7 @@
     const rect = canvas.parentElement.getBoundingClientRect();
     W = Math.max(300, Math.floor(rect.width));
     H = Math.max(460, Math.floor(rect.height));
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.floor(W * DPR);
     canvas.height = Math.floor(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -723,6 +723,58 @@
       g.quadraticCurveTo(7, -7, 12.5, 3.8);
       g.stroke();
     });
+
+    // Sprites pré-renderizados de brilhos e hazards (ZERO createRadialGradient/shadowBlur por frame!)
+    function makeGlowOrb(size, stops) {
+      return bakeSprite(size, size, (g) => {
+        const r = size * 0.48;
+        const grad = g.createRadialGradient(0, 0, 1, 0, 0, r);
+        for (const [offset, col] of stops) grad.addColorStop(offset, col);
+        g.fillStyle = grad;
+        g.beginPath();
+        g.arc(0, 0, r, 0, Math.PI * 2);
+        g.fill();
+      });
+    }
+
+    PROJ_SPRITES.flak_bomb_glow = makeGlowOrb(56, [
+      [0, "#ffffff"],
+      [0.38, "#ffbe3b"],
+      [0.75, "#ff1e42"],
+      [1, "rgba(0,0,0,0)"],
+    ]);
+    PROJ_SPRITES.xeno_pod_glow = makeGlowOrb(54, [
+      [0, "#e2ffea"],
+      [0.45, "#4eff91"],
+      [0.82, "rgba(44, 246, 255, 0.45)"],
+      [1, "rgba(0,0,0,0)"],
+    ]);
+    PROJ_SPRITES.omega_vortex_glow = makeGlowOrb(96, [
+      [0, "#160524"],
+      [0.32, "rgba(198, 120, 255, 0.85)"],
+      [0.68, "rgba(255, 46, 166, 0.42)"],
+      [1, "rgba(0,0,0,0)"],
+    ]);
+    PROJ_SPRITES.glow_cyan = makeGlowOrb(64, [
+      [0, "rgba(180, 252, 255, 0.72)"],
+      [0.45, "rgba(44, 246, 255, 0.35)"],
+      [1, "rgba(0,0,0,0)"],
+    ]);
+    PROJ_SPRITES.glow_amber = makeGlowOrb(64, [
+      [0, "rgba(255, 244, 184, 0.8)"],
+      [0.45, "rgba(255, 190, 59, 0.38)"],
+      [1, "rgba(0,0,0,0)"],
+    ]);
+    PROJ_SPRITES.glow_red = makeGlowOrb(64, [
+      [0, "rgba(255, 255, 255, 0.9)"],
+      [0.42, "rgba(255, 110, 45, 0.75)"],
+      [1, "rgba(255, 30, 66, 0)"],
+    ]);
+    PROJ_SPRITES.glow_magenta = makeGlowOrb(64, [
+      [0, "rgba(255, 220, 245, 0.78)"],
+      [0.45, "rgba(255, 46, 166, 0.38)"],
+      [1, "rgba(0,0,0,0)"],
+    ]);
   }
   buildProjectileSprites();
 
@@ -1078,11 +1130,18 @@
     floatTexts.push({ x, y, text, color, life: 0.9, maxLife: 0.9, vy: -46 });
   }
 
+  const MAX_PARTICLES = 100;
+  function pushParticle(p) {
+    if (particles.length >= MAX_PARTICLES) particles.shift();
+    particles.push(p);
+  }
+
   function burstParticles(x, y, color, count = 12, speed = 150, size = 3) {
-    for (let i = 0; i < count; i++) {
+    const capped = Math.min(count, 20);
+    for (let i = 0; i < capped; i++) {
       const ang = rand(0, Math.PI * 2);
       const sp = rand(speed * 0.25, speed);
-      particles.push({
+      pushParticle({
         x,
         y,
         vx: Math.cos(ang) * sp,
@@ -1516,7 +1575,7 @@
     for (let i = 0; i < count; i++) {
       const ang = backAng + rand(-0.95, 0.95);
       const sp = rand(150, isCrit ? 340 : 290);
-      particles.push({
+      pushParticle({
         x,
         y,
         vx: Math.cos(ang) * sp,
@@ -2522,7 +2581,7 @@
         player.y -= boostSp * dt;
 
         if (Math.random() < dt * 45) {
-          particles.push({
+          pushParticle({
             x: player.x + rand(-8, 8),
             y: player.y + 24,
             vx: rand(-24, 24),
@@ -2758,7 +2817,7 @@
         if (b.smokeTimer <= 0) {
           b.smokeTimer = 0.032;
           const backA = Math.atan2(-b.vy, -b.vx);
-          particles.push({
+          pushParticle({
             x: b.x + Math.cos(backA) * 9,
             y: b.y + Math.sin(backA) * 9,
             vx: Math.cos(backA) * 35 + rand(-18, 18),
@@ -3392,12 +3451,20 @@
       ctx.restore();
     }
 
-    // Engine flame (flares into hyper-afterburner during stage warp)
+    // Engine flame (zero shadowBlur — layered crisp polygons)
     const warpFlame = isPlayerControlLocked() ? 18 + starWarp * 22 : 0;
     const flameLen = 14 + Math.sin(time * 42) * 5 + (player.overdrive > 0 ? 10 : 0) + warpFlame;
     ctx.save();
-    ctx.shadowColor = warpFlame > 0 ? "#2cf6ff" : (player.overdrive > 0 ? "#ffbe3b" : "#ff6c3f");
-    ctx.shadowBlur = warpFlame > 0 ? 18 : 12;
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = 0.42;
+    ctx.fillStyle = warpFlame > 0 ? "#2cf6ff" : (player.overdrive > 0 ? "#ffbe3b" : "#ff6c3f");
+    ctx.beginPath();
+    ctx.moveTo(-9, 17);
+    ctx.lineTo(9, 17);
+    ctx.lineTo(0, 22 + flameLen * 1.18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
     ctx.fillStyle = warpFlame > 0 ? "#2cf6ff" : (player.overdrive > 0 ? "#ffbe3b" : "#ff8f3f");
     ctx.beginPath();
     ctx.moveTo(-6, 18);
@@ -3414,16 +3481,11 @@
     ctx.fill();
     ctx.restore();
 
-    // Sprite evoluindo com o nível da arma (1 a 5)
+    // Sprite evoluindo com o nível da arma (1 a 5) — zero shadowBlur por frame
     const lv = clamp(player.weaponLv, 1, 5);
     const sprite = SPRITES.player[selectedShip]?.[lv] || SPRITES.player.blue[lv];
     const targetDim = 50 + (lv - 1) * 6; // Lv1=50px -> Lv5=74px
-
-    ctx.save();
-    ctx.shadowColor = shipGlow;
-    ctx.shadowBlur = player.overdrive > 0 ? 18 : 10;
     const drew = drawSpriteCentered(sprite, targetDim, 0);
-    ctx.restore();
 
     if (!drew) {
       // Fallback caso a imagem ainda esteja carregando
@@ -3440,19 +3502,13 @@
       ctx.stroke();
     }
 
-    // Brilho de carga na ponta da nave durante Canhão Hiper-Plasma (mega_beam)
+    // Brilho de carga na ponta da nave durante Canhão Hiper-Plasma (cached sprite)
     if (megaBeamTimer > 0) {
+      const sp = PROJ_SPRITES.glow_red;
+      const d = 38 + Math.sin(time * 40) * 6;
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      const r = 18 + Math.sin(time * 40) * 3;
-      const cg = ctx.createRadialGradient(0, -24, 1, 0, -24, r);
-      cg.addColorStop(0, "#ffffff");
-      cg.addColorStop(0.45, "rgba(255, 110, 45, 0.9)");
-      cg.addColorStop(1, "rgba(255, 30, 66, 0)");
-      ctx.fillStyle = cg;
-      ctx.beginPath();
-      ctx.arc(0, -24, r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.drawImage(sp.canvas, -d * 0.5, -24 - d * 0.5, d, d);
       ctx.restore();
     }
 
@@ -3891,14 +3947,14 @@
     ctx.rotate(boss.tilt || 0);
     ctx.scale(breathe, breathe);
 
-    // Pulsing aura behind boss
-    const aura = ctx.createRadialGradient(0, 0, boss.radius * 0.2, 0, 0, boss.radius * 1.65);
-    aura.addColorStop(0, boss.color + "44");
-    aura.addColorStop(1, "transparent");
-    ctx.fillStyle = aura;
-    ctx.beginPath();
-    ctx.arc(0, 0, boss.radius * 1.65, 0, Math.PI * 2);
-    ctx.fill();
+    // Pulsing aura behind boss (cached glow sprite — zero createRadialGradient per frame!)
+    const bossAuraSp = boss.style === 1 || boss.style === 4 ? PROJ_SPRITES.glow_amber : PROJ_SPRITES.glow_cyan;
+    const auraD = boss.radius * 3.1;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = 0.36;
+    ctx.drawImage(bossAuraSp.canvas, -auraD * 0.5, -auraD * 0.5, auraD, auraD);
+    ctx.restore();
 
     // Engine plumes
     const plume = 18 + Math.sin(time * 28) * 6;
@@ -3914,7 +3970,7 @@
     }
     ctx.globalAlpha = 1;
 
-    // Boss PNG sprite
+    // Boss PNG sprite (ZERO shadowBlur on giant sprite!)
     const sprite = SPRITES.boss[boss.spriteIdx || 1];
     ctx.save();
     if (boss.hitFlash > 0) {
@@ -3922,8 +3978,6 @@
     } else if (boss.filter) {
       ctx.filter = boss.filter;
     }
-    ctx.shadowColor = boss.color;
-    ctx.shadowBlur = 18;
     const drew = drawSpriteCentered(sprite, boss.spriteSize || 160, 0);
     ctx.restore();
 
@@ -4010,15 +4064,18 @@
     const inner = p.inner || "#ffffff";
     const R = p.r + 3; // levemente maior para destacar os detalhes
 
-    // 1) Aura radial suave
-    const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, R + 13);
-    aura.addColorStop(0, col + "70");
-    aura.addColorStop(0.55, col + "22");
-    aura.addColorStop(1, "transparent");
-    ctx.fillStyle = aura;
-    ctx.beginPath();
-    ctx.arc(0, 0, R + 13, 0, Math.PI * 2);
-    ctx.fill();
+    // 1) Aura radial pré-renderizada (zero createRadialGradient por frame)
+    const auraSp = p.type === "overdrive" || p.type === "weapon"
+      ? PROJ_SPRITES.glow_amber
+      : p.type === "bomb"
+        ? PROJ_SPRITES.glow_magenta
+        : PROJ_SPRITES.glow_cyan;
+    const auraD = (R + 14) * 2;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = 0.52;
+    ctx.drawImage(auraSp.canvas, -auraD * 0.5, -auraD * 0.5, auraD, auraD);
+    ctx.restore();
 
     // 2) Anel orbital com 2 nós de energia girando ao redor da cápsula
     ctx.save();
@@ -4057,21 +4114,14 @@
       ctx.stroke();
     }
 
-    // 4) Corpo hexagonal metálico 3D com chanfro duplo
-    ctx.shadowColor = col;
-    ctx.shadowBlur = 15;
+    // 4) Corpo hexagonal metálico 3D com chanfro duplo (zero shadowBlur!)
     drawHexPath(R);
-    const bodyGrad = ctx.createLinearGradient(0, -R, 0, R);
-    bodyGrad.addColorStop(0, "#2c365e");
-    bodyGrad.addColorStop(0.45, "#11162e");
-    bodyGrad.addColorStop(1, "#070914");
-    ctx.fillStyle = bodyGrad;
+    ctx.fillStyle = "#11162e";
     ctx.fill();
     ctx.lineWidth = 2.6;
     ctx.strokeStyle = col;
     ctx.stroke();
 
-    ctx.shadowBlur = 0;
     drawHexPath(R - 3.8);
     ctx.fillStyle = "rgba(6, 9, 22, 0.72)";
     ctx.fill();
@@ -4087,9 +4137,7 @@
     ctx.ellipse(0, -R * 0.46, R * 0.46, R * 0.17, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 5) Arte vetorial detalhada e intuitiva para cada poder
-    ctx.shadowColor = col;
-    ctx.shadowBlur = 7;
+    // 5) Arte vetorial detalhada e intuitiva para cada poder (zero shadowBlur!)
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
 
@@ -4155,7 +4203,6 @@
       ctx.stroke();
 
       // Malha hexagonal interna
-      ctx.shadowBlur = 0;
       ctx.strokeStyle = "#ffffff";
       ctx.globalAlpha = 0.55;
       ctx.lineWidth = 1;
@@ -4282,15 +4329,9 @@
           ctx.stroke();
         }
         ctx.scale(pulse, pulse);
-        const g = ctx.createRadialGradient(0, 0, 2, 0, 0, h.r + 6);
-        g.addColorStop(0, "#ffffff");
-        g.addColorStop(0.4, "#ffbe3b");
-        g.addColorStop(0.8, "#ff1e42");
-        g.addColorStop(1, "transparent");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(0, 0, h.r + 6, 0, Math.PI * 2);
-        ctx.fill();
+        const fbSp = PROJ_SPRITES.flak_bomb_glow;
+        const fbD = (h.r + 8) * 2;
+        ctx.drawImage(fbSp.canvas, -fbD * 0.5, -fbD * 0.5, fbD, fbD);
         ctx.restore();
       } else if (h.type === "xeno_pod") {
         ctx.save();
@@ -4298,15 +4339,9 @@
         const urgent = h.hatchTimer < 0.55;
         const pulse = 1 + (urgent ? 0.16 * Math.sin(time * 36) : 0.07 * Math.sin(time * 10));
         ctx.scale(pulse, pulse);
-        const g = ctx.createRadialGradient(0, 0, 2, 0, 0, h.r + 5);
-        g.addColorStop(0, h.hitFlash > 0 ? "#ffffff" : "#e2ffea");
-        g.addColorStop(0.45, "#4eff91");
-        g.addColorStop(0.85, "rgba(44, 246, 255, 0.45)");
-        g.addColorStop(1, "transparent");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(0, 0, h.r + 5, 0, Math.PI * 2);
-        ctx.fill();
+        const xpSp = PROJ_SPRITES.xeno_pod_glow;
+        const xpD = (h.r + 7) * 2;
+        ctx.drawImage(xpSp.canvas, -xpD * 0.5, -xpD * 0.5, xpD, xpD);
 
         ctx.strokeStyle = urgent ? "#ff2ea6" : "#4eff91";
         ctx.lineWidth = 1.8;
@@ -4329,16 +4364,11 @@
         const collapsing = h.timer <= 0.42;
         const blink = collapsing ? (0.4 + 0.6 * Math.abs(Math.sin(time * 42))) : 1;
         const vr = h.r + Math.sin(time * 12) * 4;
-
-        const g = ctx.createRadialGradient(0, 0, 3, 0, 0, vr * 2.1);
-        g.addColorStop(0, collapsing ? "#ffffff" : "#160524");
-        g.addColorStop(0.32, `rgba(198, 120, 255, ${0.85 * blink})`);
-        g.addColorStop(0.68, `rgba(255, 46, 166, ${0.42 * blink})`);
-        g.addColorStop(1, "transparent");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(0, 0, vr * 2.1, 0, Math.PI * 2);
-        ctx.fill();
+        const ovSp = PROJ_SPRITES.omega_vortex_glow;
+        const ovD = vr * 4.2;
+        ctx.globalAlpha = blink;
+        ctx.drawImage(ovSp.canvas, -ovD * 0.5, -ovD * 0.5, ovD, ovD);
+        ctx.globalAlpha = 1;
 
         ctx.rotate(h.rot);
         ctx.strokeStyle = `rgba(44, 246, 255, ${0.75 * blink})`;
@@ -4831,21 +4861,21 @@
       el.muted = window.sfx.muted;
       el.playbackRate = 1.0;
 
-      // Mixagem com a trilha sonora em destaque e os efeitos sonoros equilibrados abaixo dela
+      // Mixagem mobile: trilha sonora em ~30-35% para os SFX de tiro/explosão ficarem bem nítidos!
       const TRACK_VOLS = {
-        menu: 0.56,
-        stage1: 0.52,
-        boss1: 0.58,
-        stage2: 0.52,
-        boss2: 0.58,
-        stage3: 0.52,
-        boss3: 0.58,
-        stage4: 0.68,
-        boss4: 0.75,
-        stage5: 0.72,
-        boss5: 0.80,
+        menu: 0.34,
+        stage1: 0.30,
+        boss1: 0.33,
+        stage2: 0.30,
+        boss2: 0.33,
+        stage3: 0.30,
+        boss3: 0.33,
+        stage4: 0.33,
+        boss4: 0.35,
+        stage5: 0.33,
+        boss5: 0.35,
       };
-      activeTrackBaseVol = TRACK_VOLS[key] ?? 0.52;
+      activeTrackBaseVol = TRACK_VOLS[key] ?? 0.32;
 
       if (isNewTrack) {
         activeTrackHasLooped = false;
@@ -4937,6 +4967,13 @@
   function onFirstGestureForMenu() {
     if (state === "menu") playTrack("menu", false);
   }
+  // Desbloqueio imediato do AudioContext no primeiro toque (essencial para Android/iOS PWA)
+  const unlockSfxOnGesture = () => {
+    window.sfx.unlock();
+  };
+  document.addEventListener("touchstart", unlockSfxOnGesture, { passive: true });
+  document.addEventListener("pointerdown", unlockSfxOnGesture, { passive: true });
+
   document.addEventListener("pointerdown", onFirstGestureForMenu, { once: true });
   document.addEventListener("keydown", onFirstGestureForMenu, { once: true });
   window.addEventListener("load", () => {
@@ -4985,7 +5022,7 @@
     const rect = menuStageEl.getBoundingClientRect();
     menuW = Math.max(180, Math.floor(rect.width));
     menuH = Math.max(320, Math.floor(rect.height));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     menuFxCanvas.width = Math.floor(menuW * dpr);
     menuFxCanvas.height = Math.floor(menuH * dpr);
     menuFxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
