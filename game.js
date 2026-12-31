@@ -1006,6 +1006,19 @@
     updateHUD();
   }
 
+  const ENTRY_STYLES = ["wormhole", "lightspeed", "hypervelocity", "quantum"];
+  let lastWaveEntryStyle = "";
+
+  function pickWaveEntryStyle(waveType) {
+    const pool = ENTRY_STYLES.filter((s) => s !== lastWaveEntryStyle);
+    const chosen = pool[Math.floor(Math.random() * pool.length)] || "wormhole";
+    lastWaveEntryStyle = chosen;
+    if ((waveType === "swarm" || waveType === "mixed") && Math.random() < 0.35) {
+      return "mixed";
+    }
+    return chosen;
+  }
+
   function queueWave(idx) {
     const st = STAGES[stageIdx];
     const wave = st.waves[idx];
@@ -1014,34 +1027,39 @@
     const margin = 42;
     const usableW = W - margin * 2;
     const mult = 1 + stageIdx * 0.22;
+    const waveStyle = pickWaveEntryStyle(wave.type);
+    const resolveStyle = () => (waveStyle === "mixed"
+      ? ENTRY_STYLES[Math.floor(Math.random() * ENTRY_STYLES.length)]
+      : waveStyle);
 
     if (wave.type === "line") {
       for (let i = 0; i < wave.count; i++) {
         const x = margin + (usableW / Math.max(1, wave.count - 1)) * i;
-        spawnQueue.push({ delay: i * wave.gap, x, y: -34, enemy: wave.enemy, mult, drift: (i % 2 === 0 ? 1 : -1) * 28 });
+        spawnQueue.push({ delay: i * wave.gap, x, y: -34, enemy: wave.enemy, mult, drift: (i % 2 === 0 ? 1 : -1) * 28, entryStyle: resolveStyle() });
       }
     } else if (wave.type === "vee") {
       const mid = Math.floor(wave.count / 2);
       for (let i = 0; i < wave.count; i++) {
         const x = margin + (usableW / Math.max(1, wave.count - 1)) * i;
         const off = Math.abs(i - mid);
-        spawnQueue.push({ delay: off * wave.gap, x, y: -34 - off * 22, enemy: wave.enemy, mult, drift: 0 });
+        spawnQueue.push({ delay: off * wave.gap, x, y: -34 - off * 22, enemy: wave.enemy, mult, drift: 0, entryStyle: resolveStyle() });
       }
     } else if (wave.type === "pair") {
       for (let i = 0; i < wave.count; i++) {
         const x = i % 2 === 0 ? rand(margin, W * 0.42) : rand(W * 0.58, W - margin);
-        spawnQueue.push({ delay: i * wave.gap, x, y: -36, enemy: wave.enemy, mult, drift: 0 });
+        spawnQueue.push({ delay: i * wave.gap, x, y: -36, enemy: wave.enemy, mult, drift: 0, entryStyle: resolveStyle() });
       }
     } else if (wave.type === "swarm") {
       for (let i = 0; i < wave.count; i++) {
-        spawnQueue.push({ delay: i * wave.gap, x: rand(margin, W - margin), y: -32, enemy: wave.enemy, mult, drift: 0 });
+        spawnQueue.push({ delay: i * wave.gap, x: rand(margin, W - margin), y: -32, enemy: wave.enemy, mult, drift: 0, entryStyle: resolveStyle() });
       }
     } else if (wave.type === "mixed") {
       for (let i = 0; i < wave.count; i++) {
         const x = margin + (usableW / Math.max(1, wave.count + 1)) * (i + 1);
-        spawnQueue.push({ delay: i * wave.gap, x, y: -48, enemy: wave.enemy, mult, drift: 0 });
-        spawnQueue.push({ delay: i * wave.gap + 0.25, x: clamp(x - 44, margin, W - margin), y: -32, enemy: "fighter", mult, drift: 22 });
-        spawnQueue.push({ delay: i * wave.gap + 0.25, x: clamp(x + 44, margin, W - margin), y: -32, enemy: "fighter", mult, drift: -22 });
+        const sLead = resolveStyle();
+        spawnQueue.push({ delay: i * wave.gap, x, y: -48, enemy: wave.enemy, mult, drift: 0, entryStyle: sLead });
+        spawnQueue.push({ delay: i * wave.gap + 0.25, x: clamp(x - 44, margin, W - margin), y: -32, enemy: "fighter", mult, drift: 22, entryStyle: sLead });
+        spawnQueue.push({ delay: i * wave.gap + 0.25, x: clamp(x + 44, margin, W - margin), y: -32, enemy: "fighter", mult, drift: -22, entryStyle: sLead });
       }
     }
     spawnQueue.sort((a, b) => a.delay - b.delay);
@@ -1058,9 +1076,20 @@
     const pool = patterns[def.enemy] || ["sine"];
     const movePattern = pool[Math.floor(Math.random() * pool.length)];
 
+    const entryStyle = def.entryStyle || ENTRY_STYLES[Math.floor(Math.random() * ENTRY_STYLES.length)];
+    const isPortal = entryStyle === "wormhole" || entryStyle === "quantum";
+    const targetY = isPortal
+      ? rand(58, def.enemy === "shooter" || def.enemy === "tank" ? 155 : 122)
+      : rand(44, 108);
+    const startY = isPortal ? targetY : (entryStyle === "hypervelocity" ? -120 : -95);
+    const entryDur = entryStyle === "wormhole" ? 0.68
+      : entryStyle === "lightspeed" ? 0.52
+      : entryStyle === "hypervelocity" ? 0.48
+      : 0.62;
+
     const base = {
       x: def.x,
-      y: def.y,
+      y: startY,
       originX: def.x,
       t: 0,
       drift: def.drift || (Math.random() < 0.5 ? 1 : -1) * rand(32, 62),
@@ -1069,6 +1098,11 @@
       phase: rand(0, Math.PI * 2),
       type: def.enemy,
       hitFlash: 0,
+      entryStyle,
+      entryDur,
+      entryTimer: entryDur,
+      entryStartY: startY,
+      entryTargetY: targetY,
     };
 
     // Distribute classic (orange/gray) + new cyber (metal/red/blue) enemies across the 5 stages
@@ -2036,6 +2070,7 @@
       let hit = false;
       for (let j = enemies.length - 1; j >= 0; j--) {
         const e = enemies[j];
+        if (e.entryTimer > 0) continue;
         if (distSq(b.x, b.y, e.x, e.y) <= (e.r + b.r) ** 2) {
           e.hp -= b.dmg;
           e.hitFlash = 0.08;
@@ -2063,6 +2098,25 @@
       const e = enemies[i];
       e.t += dt;
       if (e.hitFlash > 0) e.hitFlash -= dt;
+
+      // Arrival animation (wormhole / lightspeed / hypervelocity / quantum)
+      if (e.entryTimer > 0) {
+        e.entryTimer = Math.max(0, e.entryTimer - dt);
+        const p = 1 - e.entryTimer / e.entryDur;
+        if (e.entryStyle === "hypervelocity") {
+          const eased = 1 - Math.pow(1 - p, 4);
+          e.y = e.entryStartY + (e.entryTargetY - e.entryStartY) * eased;
+        } else if (e.entryStyle === "lightspeed") {
+          const eased = 1 - Math.pow(2, -9 * p);
+          e.y = e.entryStartY + (e.entryTargetY - e.entryStartY) * eased;
+        }
+        if (e.entryTimer <= 0) {
+          e.y = e.entryTargetY;
+          const fxCol = e.entryStyle === "wormhole" ? "#c678ff" : e.entryStyle === "quantum" ? "#ffbe3b" : "#2cf6ff";
+          burstParticles(e.x, e.y, fxCol, 6, 95, 2.2);
+        }
+        continue;
+      }
 
       if (e.type === "kamikaze") {
         const dx = player.x - e.x;
@@ -2350,6 +2404,144 @@
     const sprite = isCyber
       ? SPRITES.enemyCyber[idx]
       : (damaged ? SPRITES.enemyDmg[idx] : SPRITES.enemy[idx]);
+    const sz = e.spriteSize || 48;
+
+    // Arrival VFX before/around enemy sprite
+    if (e.entryTimer > 0) {
+      const p = clamp(1 - e.entryTimer / e.entryDur, 0, 1);
+
+      if (e.entryStyle === "wormhole") {
+        // Buraco de minhoca giratório (abre, segura e fecha)
+        const portalScale = p < 0.3 ? p / 0.3 : (p > 0.75 ? (1 - p) / 0.25 : 1);
+        const pr = (e.r + 14) * portalScale;
+        if (pr > 1) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          const g = ctx.createRadialGradient(0, 0, 1, 0, 0, pr);
+          g.addColorStop(0, "rgba(255, 255, 255, 0.9)");
+          g.addColorStop(0.35, "rgba(198, 120, 255, 0.75)");
+          g.addColorStop(0.72, "rgba(44, 246, 255, 0.35)");
+          g.addColorStop(1, "transparent");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(0, 0, pr, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.rotate(e.t * 8);
+          ctx.strokeStyle = "rgba(44, 246, 255, 0.85)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath();
+          ctx.arc(0, 0, pr * 0.88, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.rotate(-e.t * 14);
+          ctx.strokeStyle = "rgba(255, 46, 166, 0.85)";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, pr * 0.62, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const shipScale = clamp((p - 0.12) / 0.68, 0.08, 1);
+        ctx.save();
+        ctx.globalAlpha = clamp((p - 0.1) / 0.6, 0, 1);
+        ctx.scale(shipScale, shipScale);
+        ctx.rotate((1 - shipScale) * 1.3);
+        drawSpriteCentered(sprite, sz, 0);
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
+
+      if (e.entryStyle === "lightspeed") {
+        // Feixe vertical de viagem na luz + estiramento fotônico
+        const beamAlpha = p < 0.25 ? p / 0.25 : 1 - (p - 0.25) / 0.75;
+        const beamW = (14 + e.r * 0.45) * (1 - p * 0.75);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = clamp(beamAlpha, 0, 1);
+        ctx.fillStyle = "rgba(44, 246, 255, 0.35)";
+        ctx.fillRect(-beamW, -e.y - 40, beamW * 2, e.y + 48);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
+        ctx.fillRect(-beamW * 0.35, -e.y - 40, beamW * 0.7, e.y + 48);
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = clamp(p * 1.35, 0.15, 1);
+        const sy = 1 + (1 - p) * 1.15;
+        const sx = 1 - (1 - p) * 0.38;
+        ctx.scale(sx, sy);
+        drawSpriteCentered(sprite, sz, 0);
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
+
+      if (e.entryStyle === "hypervelocity") {
+        // Rastro de pós-imagens em hiper-velocidade + anel de desaceleração
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (let step = 1; step <= 3; step++) {
+          const dy = -step * 22 * (1 - p);
+          ctx.save();
+          ctx.translate(0, dy);
+          ctx.globalAlpha = (0.36 - step * 0.09) * (1 - p * 0.4);
+          drawSpriteCentered(sprite, sz, 0);
+          ctx.restore();
+        }
+        // Linhas laterais de velocidade
+        ctx.strokeStyle = `rgba(44, 246, 255, ${(1 - p) * 0.7})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-e.r * 0.85, -44 * (1 - p));
+        ctx.lineTo(-e.r * 0.85, 10);
+        ctx.moveTo(e.r * 0.85, -44 * (1 - p));
+        ctx.lineTo(e.r * 0.85, 10);
+        ctx.stroke();
+
+        if (p > 0.68) {
+          const rp = (p - 0.68) / 0.32;
+          ctx.strokeStyle = `rgba(44, 246, 255, ${(1 - rp) * 0.8})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, e.r * (0.7 + rp * 1.1), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.save();
+        drawSpriteCentered(sprite, sz, 0);
+        ctx.restore();
+        ctx.restore();
+        return;
+      }
+
+      // "quantum": materialização por varredura holográfica
+      const scanY = -sz * 0.52 + sz * 1.04 * p;
+      ctx.save();
+      ctx.globalAlpha = clamp(p * 1.15, 0.12, 1) * (0.78 + 0.22 * Math.sin(e.t * 48));
+      drawSpriteCentered(sprite, sz, 0);
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = "rgba(255, 190, 59, 0.9)";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-sz * 0.58, scanY);
+      ctx.lineTo(sz * 0.58, scanY);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(44, 246, 255, ${(1 - p) * 0.75})`;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(-sz * 0.45, -sz * 0.45, sz * 0.9, sz * 0.9);
+      ctx.restore();
+
+      ctx.restore();
+      return;
+    }
 
     ctx.save();
     if (e.spin) {
@@ -2358,7 +2550,7 @@
     if (e.hitFlash > 0) {
       ctx.filter = "brightness(2.2) saturate(0.4)";
     }
-    const drew = drawSpriteCentered(sprite, e.spriteSize || 48, 0);
+    const drew = drawSpriteCentered(sprite, sz, 0);
     ctx.restore();
 
     if (!drew) {
