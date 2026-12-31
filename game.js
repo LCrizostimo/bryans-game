@@ -5183,10 +5183,10 @@
     let factor = 1.0;
 
     if (activeTrackKey === "endgame") {
-      // Ducking automático: abaixa a música de fundo enquanto a mensagem de áudio final toca
+      // Ducking automático: abaixa bastante a música enquanto a mensagem de áudio toca, e volta ao máximo após terminar
       const voicePlaying = finalAudioEl && !finalAudioEl.paused && !finalAudioEl.ended;
-      const targetVol = voicePlaying ? activeTrackBaseVol * 0.34 : activeTrackBaseVol;
-      el.volume = clamp(el.volume + (targetVol - el.volume) * 0.08, 0, 1);
+      const targetVol = voicePlaying ? 0.14 : 0.78;
+      el.volume = clamp(el.volume + (targetVol - el.volume) * 0.12, 0, 1);
       return;
     }
 

@@ -17,11 +17,8 @@ window.GAME_CONFIG = {
     badge: "MISSÃO CUMPRIDA",
     title: "Você venceu o Imperador Ômega!",
     // Edite a mensagem abaixo do jeito que quiser. Use \n para pular linha.
-    message:
-      "Parabéns por chegar até aqui e completar as 5 fases!\n\n" +
-      "Escreva aqui a sua mensagem especial para quem zerar o jogo. " +
-      "Para mudar este texto, é só editar o arquivo config.js!",
-    signature: "— Com carinho, seu nome aqui",
+    message: "Parabéns, bebê Bryan! Você é incrível. Papai te ama muito.",
+    signature: "— Com carinho, Papai",
 
     // Caminho da sua foto (coloque o arquivo dentro da pasta foto/ ou assets/)
     photoPath: "foto/Gemini_Generated_Image_96cefc7c6b245554.jpeg",
