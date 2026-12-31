@@ -292,7 +292,7 @@ class AudioManager {
       const dur = 0.095 + level * 0.006;
 
       const voice = ctx.createGain();
-      const baseLevel = (0.24 + level * 0.018 + (overdrive ? 0.025 : 0)) * volVar;
+      const baseLevel = (0.276 + level * 0.021 + (overdrive ? 0.029 : 0)) * volVar;
       voice.gain.setValueAtTime(baseLevel, t0);
       voice.gain.exponentialRampToValueAtTime(0.001, t0 + dur + 0.02);
       voice.connect(this.busIn);
