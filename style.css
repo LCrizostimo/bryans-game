@@ -568,15 +568,31 @@ html, body {
 /* Área secreta de QA sobre o logo BRYAN'S GAME */
 .qa-logo-hotspot {
   position: absolute;
-  left: 14%;
-  top: 12%;
-  width: 72%;
-  height: 21%;
+  left: 10%;
+  top: 8%;
+  width: 80%;
+  height: 28%;
   border: none;
   background: transparent;
-  z-index: 30;
+  z-index: 32;
   padding: 0;
   cursor: default;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.qa-corner-hotspot {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 76px;
+  height: 76px;
+  border: none;
+  background: transparent;
+  z-index: 35;
+  padding: 0;
+  cursor: default;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 

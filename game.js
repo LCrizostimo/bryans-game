@@ -4832,6 +4832,7 @@
   // ==================== HIDDEN QA / DEBUG MENU CONTROLLER ====================
   const qaModal = document.getElementById("qa-modal");
   const qaLogoHotspot = document.getElementById("qa-logo-hotspot");
+  const qaCornerHotspot = document.getElementById("qa-corner-hotspot");
   let qaSelectedWarp = "boss_2";
   let qaSelectedHp = 0.25;
   let qaSelectedWeapon = 3;
@@ -4900,24 +4901,46 @@
   }
 
   if (ENABLE_DEBUG_MENU && qaModal) {
-    let logoTapCount = 0;
-    let logoTapResetTimer = null;
+    let qaTapCount = 0;
+    let qaTapResetTimer = null;
+    let qaHoldTimer = null;
 
-    if (qaLogoHotspot) {
-      qaLogoHotspot.addEventListener("click", () => {
+    const bindQaSecretTrigger = (el) => {
+      if (!el) return;
+      el.addEventListener("pointerdown", () => {
         if (state !== "menu") return;
-        logoTapCount++;
-        clearTimeout(logoTapResetTimer);
-        if (logoTapCount >= 5) {
-          logoTapCount = 0;
+
+        // 1) Segurar 1.0s em qualquer uma das áreas secretas abre o QA na hora
+        clearTimeout(qaHoldTimer);
+        qaHoldTimer = setTimeout(() => {
+          qaTapCount = 0;
+          if (navigator.vibrate) navigator.vibrate(40);
+          toggleQaModal(true);
+        }, 1000);
+
+        // 2) Ou 3 toques rápidos (sem depender de "click", direto no pointerdown!)
+        qaTapCount++;
+        clearTimeout(qaTapResetTimer);
+        if (qaTapCount >= 3) {
+          qaTapCount = 0;
+          clearTimeout(qaHoldTimer);
+          if (navigator.vibrate) navigator.vibrate(40);
           toggleQaModal(true);
         } else {
-          logoTapResetTimer = setTimeout(() => {
-            logoTapCount = 0;
+          qaTapResetTimer = setTimeout(() => {
+            qaTapCount = 0;
           }, 2500);
         }
       });
-    }
+
+      const cancelHold = () => clearTimeout(qaHoldTimer);
+      el.addEventListener("pointerup", cancelHold);
+      el.addEventListener("pointercancel", cancelHold);
+      el.addEventListener("pointerleave", cancelHold);
+    };
+
+    bindQaSecretTrigger(qaLogoHotspot);
+    bindQaSecretTrigger(qaCornerHotspot);
 
     document.getElementById("btn-qa-close")?.addEventListener("click", () => toggleQaModal(false));
 
